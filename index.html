@@ -1,0 +1,2284 @@
+<!DOCTYPE html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>投資お小遣い帳</title>
+<meta name="claude:search" content="「投資お小遣い帳」は、子ども向けのおこづかい投資ゲームアプリ。銀行に預けたお金でパパ株式会社・ママ株式会社などに投資し、月末のルーレットで増減する。中学生・高校生モード、つみたて・NISA・税金の体験、家族で共有できる記録つき。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="theme-color" content="#16203A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="お小遣い帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=DotGothic16&display=swap">
+<style>
+/* Layout: one narrow column. Dark hero with the total and a month-end countdown, two tinted company cards (steady blue vs. risky pink), a roulette/amount panel that opens under the tapped card, then the log. */
+:root{
+  --bg:#EEF3FB; --surface:#FFFFFF; --ink:#16203A; --muted:#566180; --line:#D5DDEE;
+  --papa:#1F5FD1; --papa-soft:#DEE9FC; --on-papa:#FFFFFF;
+  --mama:#C42B83; --mama-soft:#FADFEE; --on-mama:#FFFFFF;
+  --up:#12794A; --down:#C23A1B; --gold:#F2B430; --on-gold:#3A2800;
+  --hero-bg:#16203A; --hero-fg:#FFFFFF; --hero-up:#6FE3A8; --hero-down:#FFA78F;
+  --w-pos:#12794A; --wt-pos:#FFFFFF; --w-neg:#C23A1B; --wt-neg:#FFFFFF;
+  --w-sp:#F2B430; --wt-sp:#3A2800; --w-spn:#4B2A7A; --wt-spn:#FFFFFF;
+  --focus:#1F5FD1;
+  --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1426; --surface:#172039; --ink:#EDF1FF; --muted:#A3AECB; --line:#2B3659;
+    --papa:#7BA7FF; --papa-soft:#1A2850; --on-papa:#0E1426;
+    --mama:#FF86C6; --mama-soft:#3B1D37; --on-mama:#2A0E20;
+    --up:#52D391; --down:#FF9078; --gold:#F5C453; --on-gold:#3A2800;
+    --hero-bg:#1F2B58;
+    --w-pos:#52D391; --wt-pos:#0E1426; --w-neg:#FF9078; --wt-neg:#0E1426;
+    --w-sp:#F5C453; --wt-sp:#3A2800; --w-spn:#C9A7FF; --wt-spn:#1E0F3A;
+    --focus:#9DBBFF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1426; --surface:#172039; --ink:#EDF1FF; --muted:#A3AECB; --line:#2B3659;
+  --papa:#7BA7FF; --papa-soft:#1A2850; --on-papa:#0E1426;
+  --mama:#FF86C6; --mama-soft:#3B1D37; --on-mama:#2A0E20;
+  --up:#52D391; --down:#FF9078; --gold:#F5C453; --on-gold:#3A2800;
+  --hero-bg:#1F2B58;
+  --w-pos:#52D391; --wt-pos:#0E1426; --w-neg:#FF9078; --wt-neg:#0E1426;
+  --w-sp:#F5C453; --wt-sp:#3A2800; --w-spn:#C9A7FF; --wt-spn:#1E0F3A;
+  --focus:#9DBBFF;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.6;
+  padding-block:20px calc(96px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+.app{max-width:720px;margin-inline:auto;display:grid;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;font-size:15px}
+.admBtn svg{width:18px;height:18px}
+h1{font-size:24px;font-weight:800;letter-spacing:.02em}
+.date{color:var(--muted);font-size:15px}
+.sec-title{font-size:18px;font-weight:800}
+.muted{color:var(--muted)}
+.up{color:var(--up)} .down{color:var(--down)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;min-width:0}
+.slot:empty{display:none}
+#evBox:not(:empty){display:grid;gap:12px}
+
+/* buttons */
+.btn{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border-radius:14px;border:2px solid transparent;cursor:pointer;touch-action:manipulation;color:inherit;background:none}
+.btn:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-gold{background:var(--gold);color:var(--on-gold)}
+.btn-ghost{border-color:rgba(255,255,255,.45);color:#fff}
+.btn-solid{background:var(--c);color:var(--on)}
+.btn-outline{border-color:var(--c);color:var(--ink);background:var(--surface)}
+button.chip{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.chip:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-fg);border-radius:22px;padding:20px;position:relative;display:grid;gap:14px;min-width:0}
+.hero .lbl{font-size:15px;font-weight:700;opacity:.85;letter-spacing:.04em}
+.hero .big{font-size:clamp(38px,12vw,54px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero .hint{font-size:15px;opacity:.92}
+.coin{position:absolute;right:16px;top:16px;width:48px;height:48px;border-radius:50%;background:var(--gold);color:var(--on-gold);display:grid;place-items:center;font-weight:800;font-size:22px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.16)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:560px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:rgba(255,255,255,.1);border-radius:14px;padding:10px;display:grid;gap:2px;min-width:0}
+.stat .k{font-size:14px;opacity:.85}
+.stat .v{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero .up{color:var(--hero-up)} .hero .down{color:var(--hero-down)}
+.cd{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px}
+.cd.hot{background:var(--gold);color:var(--on-gold)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts .btn{flex:1 1 150px}
+
+/* companies */
+.cos{display:grid;gap:16px;align-items:start}
+.coWrap{display:grid;gap:12px;min-width:0}
+.papa{--c:var(--papa);--cs:var(--papa-soft);--on:var(--on-papa)}
+.mama{--c:var(--mama);--cs:var(--mama-soft);--on:var(--on-mama)}
+.co{background:var(--cs);border-radius:22px;padding:18px;display:grid;gap:14px;min-width:0}
+.co-head{display:flex;gap:12px;align-items:center}
+.badge{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:24px;background:var(--c);color:var(--on);flex:none}
+.co h3{font-size:20px;font-weight:800;line-height:1.3}
+.co .tag{font-size:15px;color:var(--muted)}
+.risk{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.pips{display:flex;gap:5px}
+.pip{width:12px;height:12px;border-radius:50%;border:2px solid var(--c)}
+.pip.on{background:var(--c)}
+.bal{background:var(--surface);border-radius:16px;padding:12px 14px;display:grid;gap:2px}
+.bal .k{font-size:14px;color:var(--muted)}
+.bal .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.bal .last{font-size:15px;color:var(--muted)}
+.co-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.co-btns .wide{grid-column:1/-1}
+
+/* panel (amount + roulette) */
+.ticket{--c:var(--ink);--on:var(--bg);background:var(--surface);border:3px solid var(--c);border-radius:22px;padding:18px;display:grid;gap:12px;min-width:0}
+.ticket.papa{--c:var(--papa);--on:var(--on-papa)}
+.ticket.mama{--c:var(--mama);--on:var(--on-mama)}
+.ticket h3{font-size:18px;font-weight:800}
+.ticket .info{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.field{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg)}
+.field:focus-within{border-color:var(--c)}
+.field span{font-size:22px;font-weight:800}
+.field input{font:inherit;font-size:26px;font-weight:800;border:0;background:transparent;color:var(--ink);width:100%;min-height:58px;min-width:0;font-variant-numeric:tabular-nums}
+.field input:focus-visible{outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.prev{font-size:15px;min-height:1.6em;font-variant-numeric:tabular-nums}
+.err{font-size:15px;color:var(--down);font-weight:700;min-height:1.6em}
+.t-btns{display:flex;gap:10px}
+.t-btns .btn-solid{flex:2}
+.t-btns .btn-outline{flex:1;border-color:var(--line)}
+.r-btns{display:grid;gap:10px}
+.r-btns .btn-outline{border-color:var(--line)}
+
+/* roulette */
+.wheelBox{position:relative;width:min(300px,100%);aspect-ratio:1;margin:20px auto 6px}
+.wheel{display:block;width:100%;height:100%;transition:transform 5s cubic-bezier(.12,.62,.12,1)}
+.pointer{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid var(--ink);z-index:2;filter:drop-shadow(0 2px 0 var(--surface))}
+.seg-pos{fill:var(--w-pos)} .seg-neg{fill:var(--w-neg)} .seg-sp{fill:var(--w-sp)} .seg-spn{fill:var(--w-spn)}
+.wtxt{font-weight:800;font-family:inherit;text-anchor:middle}
+.wt-pos{fill:var(--wt-pos)} .wt-neg{fill:var(--wt-neg)} .wt-sp{fill:var(--wt-sp)} .wt-spn{fill:var(--wt-spn)}
+.wleg{font-size:14px;color:var(--muted);text-align:center}
+.rr{border-radius:18px;padding:14px;text-align:center;display:grid;gap:2px;background:var(--bg);border:3px solid var(--line)}
+.rr.gain{border-color:var(--up)} .rr.loss{border-color:var(--down)}
+.rr .rtag{font-size:14px;font-weight:800;color:var(--muted)}
+.rr .rev{font-size:18px;font-weight:800;line-height:1.4}
+.rr .rpct{font-size:44px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.rr .ramt{font-size:17px;font-weight:700}
+.rr.gain .rpct,.rr.gain .ramt{color:var(--up)}
+.rr.loss .rpct,.rr.loss .ramt{color:var(--down)}
+.rr.sp{border-width:5px}
+.rr.sp .rpct{font-size:58px}
+.rr.show{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+
+/* log */
+.log{display:grid}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.lrow:first-child{border-top:0}
+.lrow .tx{font-size:15px;overflow-wrap:anywhere}
+.lrow .tm{font-size:14px;color:var(--muted);grid-column:1}
+.lrow .am{font-weight:800;font-variant-numeric:tabular-nums;grid-row:1/3;grid-column:2;text-align:right}
+.empty{color:var(--muted);font-size:15px;padding:6px 0}
+
+/* details */
+details.card{padding:0}
+details.card summary{cursor:pointer;font-weight:800;font-size:16px;padding:16px 18px;list-style-position:inside}
+.dbody{padding:0 18px 18px;display:grid;gap:10px;font-size:15px}
+.dbody ul{display:grid;gap:8px;padding-left:1.2em;list-style:disc}
+.rbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rbox .btn{min-height:44px}
+.btn-danger{border-color:var(--down);color:var(--down);background:var(--surface)}
+.btn-danger.fill{background:var(--down);color:var(--bg)}
+.btn-line2{border-color:var(--line);background:var(--surface)}
+
+#toast{z-index:40;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;opacity:0;visibility:hidden;transition:opacity .2s;z-index:20;text-align:center}
+#toast.show{opacity:1;visibility:visible}
+
+@media (min-width:720px){
+  .cos{grid-template-columns:1fr 1fr}
+}
+/* girl theme: white & cute */
+:root[data-sex="girl"]{--bg:#FFF8FB;--surface:#FFFFFF;--ink:#3A2234;--muted:#86667A;--line:#F4D3E2;--accent:#E5609A;--accent-soft:#FFE8F2;--focus:#E5609A;--papa-soft:#E6EEFF;--mama-soft:#FFE3F0}
+@media (prefers-color-scheme: dark){:root[data-sex="girl"]:not([data-theme="light"]){--bg:#1C1220;--surface:#2A1C2F;--ink:#FBEFF6;--muted:#C9AFC0;--line:#4A3250;--accent:#FF8DC0;--accent-soft:#3E2338;--focus:#FF8DC0;--papa-soft:#1F2A4A;--mama-soft:#3B1D37}}
+:root[data-sex="girl"][data-theme="dark"]{--bg:#1C1220;--surface:#2A1C2F;--ink:#FBEFF6;--muted:#C9AFC0;--line:#4A3250;--accent:#FF8DC0;--accent-soft:#3E2338;--focus:#FF8DC0;--papa-soft:#1F2A4A;--mama-soft:#3B1D37}
+:root[data-sex="girl"] body{background-color:var(--bg);background-image:radial-gradient(circle,color-mix(in srgb,var(--accent) 14%,transparent) 2px,transparent 2.6px);background-size:22px 22px}
+:root[data-sex="girl"] .top h1{color:var(--accent)}
+:root[data-sex="girl"]:not([data-ev]) .hero{background:var(--surface);color:var(--ink);border:3px solid var(--accent)}
+:root[data-sex="girl"]:not([data-ev]) .hero .stat,:root[data-sex="girl"]:not([data-ev]) .hero .cd:not(.hot):not(.clockbad){background:var(--accent-soft)}
+:root[data-sex="girl"]:not([data-ev]) .hero .up{color:var(--up)}
+:root[data-sex="girl"]:not([data-ev]) .hero .down{color:var(--down)}
+:root[data-sex="girl"]:not([data-ev]) .hero .lbl{color:var(--accent)}
+:root[data-sex="girl"] .tab[aria-current="page"],:root[data-sex="girl"] .seg button[aria-pressed="true"]{color:var(--accent)}
+:root[data-sex="girl"] .seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+:root[data-sex="girl"] .bbar i{background:var(--accent)}
+:root[data-sex="girl"] .card,:root[data-sex="girl"] .news{border-color:var(--line)}
+html[data-look="pixel"][data-sex="girl"] .card,html[data-look="pixel"][data-sex="girl"] .news,html[data-look="pixel"][data-sex="girl"]:not([data-ev]) .hero{border-color:var(--accent)}
+/* boy theme: white & cool */
+:root[data-sex="boy"]{--bg:#F6F9FF;--surface:#FFFFFF;--ink:#14213D;--muted:#5D6B85;--line:#D4E0F2;--accent:#1F6FD1;--accent-soft:#E4EFFD;--focus:#1F6FD1}
+@media (prefers-color-scheme: dark){:root[data-sex="boy"]:not([data-theme="light"]){--bg:#0B1322;--surface:#132038;--ink:#E8F1FF;--muted:#9FB0CC;--line:#253A5E;--accent:#5AA9FF;--accent-soft:#17294A;--focus:#5AA9FF}}
+:root[data-sex="boy"][data-theme="dark"]{--bg:#0B1322;--surface:#132038;--ink:#E8F1FF;--muted:#9FB0CC;--line:#253A5E;--accent:#5AA9FF;--accent-soft:#17294A;--focus:#5AA9FF}
+:root[data-sex="boy"] body{background-color:var(--bg);background-image:linear-gradient(color-mix(in srgb,var(--accent) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 9%,transparent) 1px,transparent 1px);background-size:24px 24px}
+:root[data-sex="boy"]:not([data-ev]) .hero{box-shadow:inset 0 6px 0 var(--accent)}
+:root[data-sex="boy"] .top h1{color:var(--accent)}
+:root[data-sex="boy"]:not([data-ev]) .hero{background:var(--surface);color:var(--ink);border:3px solid var(--accent)}
+:root[data-sex="boy"]:not([data-ev]) .hero .stat,:root[data-sex="boy"]:not([data-ev]) .hero .cd:not(.hot):not(.clockbad){background:var(--accent-soft)}
+:root[data-sex="boy"]:not([data-ev]) .hero .up{color:var(--up)}
+:root[data-sex="boy"]:not([data-ev]) .hero .down{color:var(--down)}
+:root[data-sex="boy"]:not([data-ev]) .hero .lbl{color:var(--accent)}
+:root[data-sex="boy"] .tab[aria-current="page"],:root[data-sex="boy"] .seg button[aria-pressed="true"]{color:var(--accent)}
+:root[data-sex="boy"] .seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+:root[data-sex="boy"] .bbar i{background:var(--accent)}
+:root[data-sex="boy"] .card,:root[data-sex="boy"] .news{border-color:var(--line)}
+html[data-look="pixel"][data-sex="boy"] .card,html[data-look="pixel"][data-sex="boy"] .news,html[data-look="pixel"][data-sex="boy"]:not([data-ev]) .hero{border-color:var(--accent)}
+/* scheme toggle */
+.hbtns{display:flex;gap:8px;align-items:center}
+.schemeBtn{min-height:44px;min-width:48px;padding:0 10px;display:inline-grid;place-items:center}
+.schemeBtn svg{width:22px;height:22px}
+/* special days: birthday & christmas */
+:root{--et0:#fff;--et1:#fff;--et2:#3A2800}
+:root[data-ev="xmas"],.ev-xmas{--hero-bg:#0E4A33;--evc:#B3122E;--e0:#C8102E;--e1:#13703F;--e2:#F2B430;--tint:#2E8B57}
+:root[data-ev="bday-boy"],.ev-bday-boy{--hero-bg:#1546A0;--evc:#0B6F8C;--e0:#1F6FE0;--e1:#0B7F84;--e2:#F2B430;--tint:#3B82F6}
+:root[data-ev="bday-girl"],.ev-bday-girl{--hero-bg:#A8246B;--evc:#7B3FB0;--e0:#D6337F;--e1:#7B3FB0;--e2:#F2B430;--tint:#EC4899}
+:root[data-ev="bday-n"],.ev-bday-n{--hero-bg:#B83A0E;--evc:#0E7C86;--e0:#D9481E;--e1:#0E7C86;--e2:#F2B430;--tint:#F97316}
+:root[data-ev] body{background:color-mix(in srgb,var(--bg) 84%,var(--tint))}
+.evc{background:var(--evc);color:#fff;border-radius:22px;padding:16px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px 14px;align-items:center;min-width:0}
+.evc svg{width:96px;height:96px;display:block}
+.evc h2{font-size:20px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.evc p{font-size:15px;margin-top:4px}
+.evb{grid-column:1/-1;display:grid;gap:10px}
+.ticket.evt{--c:var(--evc,var(--gold));--on:#fff}
+.seg-e0{fill:var(--e0)} .seg-e1{fill:var(--e1)} .seg-e2{fill:var(--e2)}
+.wt-e0{fill:var(--et0)} .wt-e1{fill:var(--et1)} .wt-e2{fill:var(--et2)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+#fx i{position:absolute;top:-24px;animation:fall linear infinite}
+#fx i.s{border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(0,40,80,.45);opacity:.9}
+#fx i.c{border-radius:2px}
+#fx i.b{animation-iteration-count:1}
+@keyframes fall{to{transform:translate(var(--dx),calc(100vh + 48px)) rotate(var(--r))}}
+:root{--bank:#0F7B5F;--bank-soft:#DDF3EA;--on-bank:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bank:#4FD1A5;--bank-soft:#12352B;--on-bank:#0E1426}}
+:root[data-theme="dark"]{--bank:#4FD1A5;--bank-soft:#12352B;--on-bank:#0E1426}
+.bank{--c:var(--bank);--cs:var(--bank-soft);--on:var(--on-bank)}
+.ticket.bank{--c:var(--bank);--on:var(--on-bank)}
+.dline{font-size:15px;font-weight:700;color:var(--muted)}
+.dline.hot{color:var(--down)}
+.dnote{font-size:15px;color:var(--muted)}
+.pwarn{font-size:15px;font-weight:700;color:var(--down);min-height:0}
+.pwarn:empty{display:none}
+/* news */
+.news{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:grid;gap:12px;min-width:0}
+.nhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:3px double var(--ink);padding-bottom:6px}
+.nhead h2{font-size:20px;font-weight:800;letter-spacing:.06em}
+.nhead span{font-size:14px;color:var(--muted);font-weight:700}
+.nitem{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.nitem .badge{width:40px;height:40px;border-radius:12px;font-size:18px}
+.badge svg{width:38px;height:38px;display:block}
+.nitem .badge svg{width:26px;height:26px}
+.nitem h3{font-size:16px;font-weight:800;line-height:1.45}
+.nhint{font-size:15px;color:var(--muted);margin-top:4px}
+.ntag{display:inline-block;margin-right:4px;font-size:14px;font-weight:800;padding:2px 10px;border-radius:999px}
+.ntag.pos{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
+.ntag.neg{background:color-mix(in srgb,var(--down) 16%,transparent);color:var(--down)}
+.nfoot{font-size:14px;color:var(--muted)}
+.nwait{font-size:15px;font-weight:700}
+/* report */
+.rep .big2{font-size:clamp(34px,10vw,48px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rgrid div{background:var(--bg);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.rgrid .k{font-size:14px;color:var(--muted)}
+.rgrid .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mbars{display:grid;gap:6px}
+.mbar{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.mbar i{display:block;height:12px;border-radius:6px;background:var(--papa)}
+.ytabs{display:flex;gap:8px;flex-wrap:wrap}
+.undo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.undo:first-child{border-top:0}
+.undo .btn{min-height:40px;padding:0 12px;font-size:15px}
+.adm textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:90px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.adm select{font:inherit;font-size:17px;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink)}
+/* more companies + high-school mode */
+:root{--food:#B45309;--food-soft:#FDECD8;--on-food:#FFFFFF;--game:#6D3FC4;--game-soft:#ECE3FB;--on-game:#FFFFFF;--chip:#0E7490;--chip-soft:#D8F0F5;--on-chip:#FFFFFF;--fund:#475569;--fund-soft:#E6EAF0;--on-fund:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--food:#F6A85B;--food-soft:#3A2614;--on-food:#1A1000;--game:#B79BFF;--game-soft:#2A1F45;--on-game:#140A2A;--chip:#5CC8E0;--chip-soft:#10323B;--on-chip:#04161B;--fund:#A9B6C8;--fund-soft:#222B38;--on-fund:#0E1426}}
+:root[data-theme="dark"]{--food:#F6A85B;--food-soft:#3A2614;--on-food:#1A1000;--game:#B79BFF;--game-soft:#2A1F45;--on-game:#140A2A;--chip:#5CC8E0;--chip-soft:#10323B;--on-chip:#04161B;--fund:#A9B6C8;--fund-soft:#222B38;--on-fund:#0E1426}
+.food{--c:var(--food);--cs:var(--food-soft);--on:var(--on-food)}
+.game{--c:var(--game);--cs:var(--game-soft);--on:var(--on-game)}
+.chip{--c:var(--chip);--cs:var(--chip-soft);--on:var(--on-chip)}
+.fund{--c:var(--fund);--cs:var(--fund-soft);--on:var(--on-fund)}
+.pl{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.acct{display:grid;gap:8px}
+.nisab{font-size:15px;color:var(--muted);display:grid;gap:4px}
+.nisab .bar{height:8px;border-radius:4px;background:var(--surface);overflow:hidden}
+.nisab .bar i{display:block;height:100%;background:var(--c)}
+html[data-mode="hs"]{--font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif}
+html[data-mode="hs"] .coin{display:none}
+html[data-mode="hs"] .co,html[data-mode="hs"] .hero,html[data-mode="hs"] .card,html[data-mode="hs"] .news,html[data-mode="hs"] .ticket,html[data-mode="hs"] .evc{border-radius:12px}
+html[data-mode="hs"] .btn{border-radius:10px}
+html[data-mode="hs"] h1{letter-spacing:0}
+/* hs extras */
+.ticket select{font:inherit;font-size:17px;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.tsline{font-size:15px;font-weight:700}
+.donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.donut svg{width:150px;height:150px}
+@media (max-width:380px){.donut{grid-template-columns:1fr}.donut svg{margin:0 auto}}
+.dleg{display:grid;gap:6px;font-size:15px}
+.dleg div{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:center;font-variant-numeric:tabular-nums;line-height:1.35}
+.dleg small{display:block;font-size:14px;color:var(--muted)}
+.dleg i{width:12px;height:12px;border-radius:3px}
+.warn{font-size:15px;font-weight:700;color:var(--down);margin-top:10px}
+.note2{font-size:15px;color:var(--muted);margin-top:10px}
+.prow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:0}
+.prow b{display:block;font-size:15px}
+.prow span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.prow svg{width:100%;height:56px;display:block}
+.paxis{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-left:128px}
+.rbgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rbout{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:15px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.rbout .big3{font-size:24px;font-weight:800}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+.tab{font:inherit;font-size:14px;font-weight:700;background:none;border:0;color:var(--muted);min-height:54px;display:grid;justify-items:center;align-content:center;gap:2px;cursor:pointer;border-radius:12px;touch-action:manipulation}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--papa)}
+.tab[aria-current="page"] svg{stroke-width:2.6}
+.tab:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.app[data-tab="home"]>[data-tab]:not([data-tab="home"]),.app[data-tab="invest"]>[data-tab]:not([data-tab="invest"]),.app[data-tab="graph"]>[data-tab]:not([data-tab="graph"]),.app[data-tab="log"]>[data-tab]:not([data-tab="log"]){display:none!important}
+.cdgo{display:inline-block;margin-top:8px}
+.cd .btn{min-height:40px;font-size:15px;padding:0 14px;background:var(--surface);color:var(--ink)}
+/* help */
+.qm{font:inherit;font-size:14px;font-weight:800;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;background:none;color:var(--muted);display:inline-grid;place-items:center;vertical-align:middle;margin-left:4px;cursor:pointer;padding:0;line-height:1;position:relative}
+.qm::after{content:"";position:absolute;inset:-9px}
+.qm:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.popc .ptxt{text-align:left;font-size:16px}
+/* intro */
+.introc{display:grid;gap:12px;justify-items:center;text-align:center}
+.introc .step{font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.introc svg{width:120px;height:120px}
+.introc h2{font-size:22px;font-weight:800}
+.introc p{text-align:left}
+.idots{display:flex;gap:8px}
+.idots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.idots i.on{background:var(--papa)}
+.ibtns{display:grid;grid-template-columns:1fr 2fr;gap:10px;width:100%}
+/* chart switcher */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.seg button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--papa);background:var(--papa);color:var(--on-papa)}
+.seg button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.clockbad{background:var(--down)!important;color:#fff!important}
+/* pixel look */
+.pix{display:block;image-rendering:pixelated;shape-rendering:crispEdges}
+html[data-look="pixel"] h1,html[data-look="pixel"] h2,html[data-look="pixel"] h3,html[data-look="pixel"] .big,html[data-look="pixel"] .big2,html[data-look="pixel"] .bal .v,html[data-look="pixel"] .stat .v,html[data-look="pixel"] .rpct,html[data-look="pixel"] .btn,html[data-look="pixel"] .tab,html[data-look="pixel"] .lbl{font-family:"DotGothic16","M PLUS Rounded 1c","Hiragino Sans",sans-serif;font-weight:400}
+html[data-fs="lg"] body{zoom:1.15}
+html[data-look="pixel"] .card,html[data-look="pixel"] .co,html[data-look="pixel"] .hero,html[data-look="pixel"] .news,html[data-look="pixel"] .ticket,html[data-look="pixel"] .evc,html[data-look="pixel"] .bal,html[data-look="pixel"] .stat,html[data-look="pixel"] .cd,html[data-look="pixel"] .rr,html[data-look="pixel"] .popc,html[data-look="pixel"] .masc .bub{border-radius:0;box-shadow:4px 4px 0 rgba(22,32,58,.28)}
+html[data-look="pixel"] .co,html[data-look="pixel"] .card,html[data-look="pixel"] .news,html[data-look="pixel"] .hero{border:3px solid var(--ink)}
+html[data-look="pixel"] .btn,html[data-look="pixel"] button.chip,html[data-look="pixel"] .seg button,html[data-look="pixel"] .key,html[data-look="pixel"] .field,html[data-look="pixel"] .fld input,html[data-look="pixel"] .badge,html[data-look="pixel"] .bcell{border-radius:0}
+html[data-look="pixel"] .btn:not([disabled]){box-shadow:3px 3px 0 rgba(22,32,58,.35)}
+html[data-look="pixel"] .btn:not([disabled]):active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(22,32,58,.35)}
+html[data-look="pixel"] .big,html[data-look="pixel"] .bal .v,html[data-look="pixel"] .rpct{letter-spacing:.02em}
+html[data-look="pixel"] .badge{background:var(--cs);border:3px solid var(--c)}
+html[data-look="pixel"] .badge .pix{width:36px;height:36px}
+.masc{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:end;min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;width:100%}
+.masc .who{display:grid;justify-items:center;gap:2px}
+.masc .who .pix{width:64px;height:80px;animation:bob 1.2s steps(2) infinite}
+.masc .who .pix.tall{height:92px}
+.rrx .pix.tall{height:69px}
+.masc .who span{font-size:13px;font-weight:700;color:var(--muted)}
+.masc .bub{position:relative;background:var(--surface);border:3px solid var(--ink);padding:12px 14px;font-size:15px;line-height:1.6;margin-bottom:18px}
+.masc .bub::before{content:"";position:absolute;left:-12px;bottom:14px;border:6px solid transparent;border-right:6px solid var(--ink)}
+.masc .bub small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.masc:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.rrx{display:flex;justify-content:center;margin-top:6px}
+.rrx .pix{width:48px;height:60px}
+/* hold bonus */
+.hold{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:700}
+.hold .hp{display:flex;gap:4px}
+.hold .hp i{width:14px;height:8px;border-radius:4px;background:var(--surface);border:2px solid var(--c)}
+.hold .hp i.on{background:var(--c)}
+.hold .hb{color:var(--muted);font-weight:500}
+.rbon{font-size:15px;font-weight:800;color:var(--up)}
+/* chart */
+.fig{position:relative;height:230px;margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--muted);margin-top:6px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:20px;height:0;border-top:3px solid var(--papa)}
+.leg i.d{border-top:3px dashed var(--muted)}
+.csum{font-size:15px;margin-top:4px}
+/* badges */
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.bbar{height:10px;border-radius:5px;background:var(--bg);overflow:hidden;margin:8px 0 12px}
+.bbar i{display:block;height:100%;background:var(--gold);border-radius:5px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.bcell{font:inherit;background:var(--bg);border:2px solid transparent;border-radius:16px;padding:8px 4px;display:grid;justify-items:center;gap:2px;cursor:pointer;color:var(--ink);min-height:104px;touch-action:manipulation}
+.bcell:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bcell svg{width:54px;height:54px}
+.bcell span{font-size:14px;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.bcell.lock{opacity:.55}
+.bcell.new{border-color:var(--gold)}
+.bmore{margin-top:12px;width:100%}
+.medal-b{--m1:#C9803D;--m2:#8A5222}.medal-s{--m1:#B9C3D3;--m2:#6F7C91}.medal-g{--m1:#F2B430;--m2:#B07A0A}.medal-x{--m1:#C9CFDB;--m2:#8C95A8}
+/* badge popup */
+#pop,#intro{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:20px;background:rgba(10,14,30,.55)}
+#pop[hidden],#intro[hidden]{display:none}
+.popc{background:var(--surface);color:var(--ink);border-radius:26px;padding:24px 20px;max-width:340px;width:100%;display:grid;gap:8px;justify-items:center;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.popc .pk{font-size:15px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.popc h2{font-size:24px;font-weight:800;line-height:1.3}
+.popc p{font-size:16px}
+.popc .btn{width:100%;margin-top:8px}
+.popm{width:130px;height:130px;position:relative}
+.popm svg{width:100%;height:100%}
+.popm.go{animation:medal 1s cubic-bezier(.2,1.4,.4,1)}
+.popm.go::after{content:"";position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(242,180,48,.55),transparent 65%);animation:glow 1.6s ease-out forwards;z-index:-1}
+@keyframes medal{0%{transform:scale(.2) rotate(-200deg);opacity:0}70%{transform:scale(1.12) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes glow{0%{opacity:0;transform:scale(.5)}40%{opacity:1}100%{opacity:.6;transform:scale(1.15)}}
+.popc.hot h2{animation:pop .5s .35s both}
+/* admin */
+.adm{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.adm-in{max-width:520px;margin:0 auto;display:grid;gap:16px}
+.adm-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.adm h2{font-size:22px;font-weight:800}
+.adm h3{font-size:17px;font-weight:800}
+.adm .card{display:grid;gap:12px}
+.pinbox{display:grid;gap:16px;justify-items:center;text-align:center;padding:12px 0}
+.pinbox p{font-weight:700}
+.dots{display:flex;gap:16px}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+.dot.on{background:var(--ink)}
+.dots.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+.key{font:inherit;font-size:26px;font-weight:800;height:64px;border-radius:18px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.key:focus-visible,.lnk:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.key[disabled]{opacity:.4}
+.lnk{font:inherit;font-size:15px;background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;cursor:pointer}
+.fld{display:grid;gap:6px;border:0;padding:0;margin:0;min-width:0}
+.fld label,.fld legend{font-size:15px;font-weight:700;padding:0}
+.fld input[type=text],.fld input[type=date]{font:inherit;font-size:17px;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);width:100%}
+.rcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rc{position:relative}
+.rc input{position:absolute;opacity:0;width:1px;height:1px}
+.rc span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.rc input:checked+span{background:var(--papa);border-color:var(--papa);color:var(--on-papa)}
+.rc input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.adm ul.dl{display:grid;gap:6px;font-size:15px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px}
+.btnrow .btn{flex:1 1 180px}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+
+<main class="app">
+  <header class="top">
+    <div><h1>投資お小遣い帳</h1><p class="date" id="dateLine"></p></div>
+    <div class="hbtns"><button type="button" class="btn btn-line2 schemeBtn" data-act="scheme" id="schemeBtn" aria-label="明るい表示と暗い表示の切りかえ"></button><button type="button" class="btn btn-line2 admBtn" data-act="adm"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>管理</button></div>
+  </header>
+
+  <div class="coWrap" data-tab="home">
+    <section id="hero" class="hero" aria-labelledby="h-assets"></section>
+    <div class="slot" id="mascBox"></div>
+    <div class="slot" id="evBox"></div>
+    <div class="slot" id="repBox"></div>
+    <div class="slot" id="newsBox"></div>
+    <div class="slot" id="slot-hero"></div>
+  </div>
+
+  <section aria-labelledby="h-bank" data-tab="invest">
+    <h2 class="sec-title" id="h-bank" style="margin-bottom:10px"></h2>
+    <div class="coWrap"><article class="co bank" id="co-bank" aria-labelledby="n-bank"></article><div class="slot" id="slot-bank"></div></div>
+  </section>
+
+  <section aria-labelledby="h-co" data-tab="invest">
+    <h2 class="sec-title" id="h-co"></h2>
+    <p class="muted" id="coSub" style="font-size:15px;margin:2px 0 10px"></p>
+    <div class="cos" id="cos"></div>
+  </section>
+
+  <section id="fundSec" aria-labelledby="h-fund" data-tab="invest" hidden>
+    <h2 class="sec-title" id="h-fund" style="margin-bottom:10px">投資信託</h2>
+    <div class="coWrap"><article class="co fund" id="co-fund" aria-labelledby="n-fund"></article><div class="slot" id="slot-fund"></div></div>
+  </section>
+
+  <section id="chartSec" class="card" aria-label="グラフ" data-tab="graph"></section>
+  <section id="riboSec" class="card" aria-labelledby="h-ribo" data-tab="graph" hidden></section>
+  <section id="badgeSec" class="card" aria-labelledby="h-badge" data-tab="log"></section>
+  <section id="logSec" class="card" aria-labelledby="h-log" data-tab="log"></section>
+
+  <details class="card" data-tab="log">
+    <summary id="rulesSum">あそびかた</summary>
+    <div class="dbody">
+      <ul id="rules"></ul>
+      <button type="button" class="btn btn-line2" data-act="intro">はじめての案内をもう一度見る</button>
+    </div>
+  </details>
+
+  <details class="card" data-tab="log">
+    <summary>パパ・ママへ</summary>
+    <div class="dbody">
+      <p>このアプリのお金はゲーム上の数字です。実際の現金をいつ・いくら渡すかは、ご家庭のルールで決めてください。</p>
+      <p>右上の「管理」から、暗証番号を入れて管理画面をひらけます。お子さまの生年月日・性別の設定、演出のプレビュー、データのリセットができます。</p>
+      <p>ルーレットのマスは次のとおりです（どのマスも当たる確率は同じ）。</p>
+      <ul id="oddsList"></ul>
+      <p id="saveStat" class="muted"></p>
+    </div>
+  </details>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<nav class="tabs" aria-label="画面の切りかえ">
+  <button type="button" class="tab" data-act="tab" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button type="button" class="tab" data-act="tab" data-t="invest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/></svg>投資</button>
+  <button type="button" class="tab" data-act="tab" data-t="graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-6"/></svg>グラフ</button>
+  <button type="button" class="tab" data-act="tab" data-t="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>記録</button>
+</nav>
+<div id="intro" class="pop-wrap" role="dialog" aria-modal="true" aria-labelledby="intro-t" hidden></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-t" hidden></div>
+<div id="adm" class="adm" role="dialog" aria-modal="true" aria-labelledby="adm-t" hidden></div>
+<div id="rep" class="adm rep" role="dialog" aria-modal="true" aria-labelledby="rep-t" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s);};
+
+/*PURE-START*/
+var KEYS=['papa','mama','food'],KID_KEYS=['papa','mama'],FUNDS=['fund','nisa'],ALLH=KEYS.concat(FUNDS);
+var TAX=20,NISA_Y=6000,NISA_ALL=60000,DIVR={papa:1,food:0.5};
+var WHEEL={
+  papa:[{p:5},{p:-3},{p:8},{p:15,s:1},{p:3},{p:-4},{p:6},{p:-10,s:1}],
+  mama:[{p:12},{p:-15},{p:80,s:1},{p:30},{p:-10},{p:-60,s:1},{p:20},{p:-25}],
+  food:[{p:8},{p:-6},{p:35,s:1},{p:12},{p:-5},{p:-25,s:1},{p:10},{p:-5}],
+};
+var EVT={
+  papa:{
+    pos:['新型車が「今年の車」に選ばれた！','海外で車がたくさん売れた！','電気自動車の注文が予想よりずっと多かった！','燃費のいい新しいエンジンの開発に成功！','円安で、海外で売った車のもうけがふえた！'],
+    neg:['部品が足りなくて、工場がしばらく止まった…','車に不具合が見つかり、リコール（無料修理）に…','鉄の値段が上がって、もうけが減った…','地震で部品工場が被害を受けた…','円高で、海外で売った車のもうけが減った…']
+  },
+  mama:{
+    pos:['新作リップがSNSで大バズり！売り切れ続出！','人気アイドルが広告に出てくれた！','海外のお店で行列ができるほどの大人気！','肌にやさしい新しい成分の開発に成功！','化粧品の賞で1位に選ばれた！'],
+    neg:['商品で肌があれたという声が広がった！','流行が変わって、人気商品が売れ残った…','ライバル会社がそっくりで安い化粧品を出した！','広告にお金を使いすぎて、もうけが出なかった…','海外のお店がうまくいかず、撤退することに…']
+  },
+  food:{
+    pos:['定番のおせんべいが過去最高の売上！','海外で和菓子ブーム、輸出が好調！','値上げをしてもお客さんが減らなかった！','体にやさしい新しいお菓子がヒット！','コンビニといっしょに作ったスイーツが大当たり！'],
+    neg:['小麦や砂糖の値段が上がって、もうけが減った…','商品に異物が混ざり、回収することに…','円安で、輸入する材料が高くなった…','猛暑で工場の一部を止めることに…','スーパーの安い自社ブランド商品にお客を取られた…']
+  }
+};
+var FLAV={pos:['いい調子！','うまくいった！','順調！'],neg:['ちょっと残念…','少しついてなかった…','今月は苦しかった…']};
+function pad2(n){return (n<10?'0':'')+n;}
+function monthKey(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1);}
+function lastDay(y,m0){return new Date(y,m0+1,0).getDate();}
+function dueKey(now){
+  var y=now.getFullYear(),m=now.getMonth();
+  if(now.getDate()===lastDay(y,m))return monthKey(now);
+  return monthKey(new Date(y,m-1,1));
+}
+function inGrace(now){return now.getDate()===lastDay(now.getFullYear(),now.getMonth())||now.getDate()<=7;}
+function graceEnd(now){var ld=lastDay(now.getFullYear(),now.getMonth());return now.getDate()===ld?(now.getMonth()+2>12?1:now.getMonth()+2)+'/7':(now.getMonth()+1)+'/7';}
+function isDue(st,co,now){var k=dueKey(now);return inGrace(now)&&k>=st.startKey&&k>st.done[co];}
+function nextEnd(done,now){
+  var y=now.getFullYear(),m=now.getMonth(),ld=lastDay(y,m),k=monthKey(now);
+  if(now.getDate()<ld)return {m:m+1,d:ld,days:ld-now.getDate()};
+  if(done<k)return {m:m+1,d:ld,days:0};
+  var n=new Date(y,m+1,1),nl=lastDay(n.getFullYear(),n.getMonth());
+  return {m:n.getMonth()+1,d:nl,days:nl};
+}
+function spinResult(co,idx,r){
+  var s=WHEEL[co][idx],kind=s.p>0?'pos':'neg';
+  var list=s.s?EVT[co][kind]:FLAV[kind];
+  return {p:s.p,sp:!!s.s,idx:idx,text:list[Math.floor(r*list.length)%list.length]};
+}
+function nextMonth(k){var y=+k.slice(0,4),m=+k.slice(5,7);m++;if(m>12){m=1;y++;}return y+'-'+pad2(m);}
+function deadlineDay(t){return lastDay(t.getFullYear(),t.getMonth())-2;}
+function freshSum(list,K){var x=0;(list||[]).forEach(function(f){if(f.k>=K)x+=f.a;});return x;}
+var NEWS={
+  papa:{
+    pos:['新型車の発表会が大人気だったらしい','電気自動車の新しい工場ができるらしい','海外の大きな会社と車をいっしょに作るといううわさ','自動運転の実験がうまくいったらしい','円安になって、海外で売る車のもうけがふえそう','新型車の予約がたくさん入っているらしい'],
+    neg:['半導体（車の部品）が足りなくなりそうだといううわさ','鉄の値段が上がりそうだといううわさ','ライバル会社が安い電気自動車を出すらしい','円高になって、海外で売る車のもうけが減りそう','工場の機械が古くなっているらしい','車の不具合の調査が始まったらしい']
+  },
+  mama:{
+    pos:['新作の口紅を人気インフルエンサーが紹介するらしい','人気アイドルとのコラボ化粧品が決まったらしい','海外の大きなお店で売られることになりそう','新しい美容成分の研究がうまくいっているらしい','化粧品の賞の候補に選ばれたらしい','季節限定の新色が予約でいっぱいらしい'],
+    neg:['SNSで「肌に合わない」という声がふえているらしい','ライバル会社が新しいブランドを出すといううわさ','流行の色が変わりそうだといううわさ','原料の花が不作で、値段が上がりそう','工場で品質のトラブルがあったらしい','人気の広告モデルが、ほかの会社と契約したといううわさ']
+  },
+  food:{
+    pos:['新しいお菓子がSNSで話題になっているらしい','海外のスーパーで売られることになりそう','小麦の値段が下がりそうだという見通し','人気キャラクターとのコラボお菓子が決まったらしい','値上げしても売れる数が落ちていないらしい','お店の行列がテレビで紹介されるらしい'],
+    neg:['材料の値段がさらに上がりそうだという見通し','ライバル会社が安い新商品を出すらしい','工場の機械のトラブルが報じられた','猛暑で一部の商品が作れなくなっているらしい','品質の管理に問題があるとの報道','円安で、輸入する材料が高くなりそう']
+  }
+};
+var NEWS_DAY=15,DIV=1;
+function holdBonus(h){return h>=12?3:(h>=6?2:(h>=3?1:0));}
+function newBalance(bal,p){return Math.max(0,Math.round(bal*(1+p/100)));}
+var EVW={
+  bday:[{p:5},{p:10},{p:8},{p:20},{p:6},{p:15},{p:12},{p:30}],
+  xmas:[{p:5},{p:12},{p:7},{p:25},{p:10},{p:15},{p:8},{p:20}]
+};
+var EVT2={
+  bday:['お誕生日のお祝いが届いた！','おじいちゃん・おばあちゃんからお祝い！','パパとママからバースデーボーナス！','お友だちがお祝いしてくれた！'],
+  xmas:['サンタさんからプレゼント！','トナカイが特別配達してくれた！','クリスマスセールが大成功！','雪の妖精がお金をふやしてくれた！']
+};
+var EVW_HS={bday:[{p:2},{p:4},{p:3},{p:6},{p:2},{p:5},{p:3},{p:4}],xmas:[{p:3},{p:2},{p:5},{p:4},{p:6},{p:2},{p:4},{p:3}]};
+function evw(t){return (typeof HS==='function'&&HS())?EVW_HS[t]:EVW[t];}
+function evResult(t,idx,r){var s=evw(t)[idx],l=EVT2[t];return {p:s.p,sp:false,idx:idx,text:l[Math.floor(r*l.length)%l.length]};}
+function parseBirth(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;return {y:+m[1],m:+m[2],d:+m[3]};}
+function bdayIn(y,b){var d=b.d;if(b.m===2&&d===29&&lastDay(y,1)<29)d=28;return new Date(y,b.m-1,d);}
+function findEvents(child,now){
+  var out=[],t=new Date(now.getFullYear(),now.getMonth(),now.getDate()),b=parseBirth(child.birth);
+  if(b){
+    for(var off=0;off<2;off++){
+      var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-off),bd=bdayIn(d.getFullYear(),b);
+      if(bd.getTime()===d.getTime()&&d.getFullYear()>b.y){out.push({type:'bday',key:String(d.getFullYear()),age:d.getFullYear()-b.y,end:new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)});break;}
+    }
+  }
+  if(t.getMonth()===11&&(t.getDate()===24||t.getDate()===25))out.push({type:'xmas',key:String(t.getFullYear()),end:new Date(t.getFullYear(),11,25)});
+  return out;
+}
+function nextBday(child,now){
+  var b=parseBirth(child.birth);if(!b)return null;
+  var t=new Date(now.getFullYear(),now.getMonth(),now.getDate()),y=Math.max(t.getFullYear(),b.y+1),d=bdayIn(y,b);
+  if(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)<t)d=bdayIn(y+1,b);
+  return {d:d,end:new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),age:d.getFullYear()-b.y};
+}
+function rnd(){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}catch(e){return Math.random();}}
+/*PURE-END*/
+
+var CO={
+  papa:{name:'パパ株式会社',ch:'パ',tag:'自動車メーカー・コツコツ堅実タイプ',risk:1,
+    ico:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 19.5l2.6-6.6A3.2 3.2 0 0 1 9.6 10.8h12.8a3.2 3.2 0 0 1 3 2.1L28 19.5V24a1 1 0 0 1-1 1h-2.4a1 1 0 0 1-1-1v-1.2H8.4V24a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="currentColor"/><path d="M8.6 18l1.7-4.4a1 1 0 0 1 .9-.6h9.6a1 1 0 0 1 .9.6l1.7 4.4z" fill="var(--c)" opacity=".85"/><circle cx="8.8" cy="21" r="1.6" fill="var(--c)"/><circle cx="23.2" cy="21" r="1.6" fill="var(--c)"/></svg>'},
+  mama:{name:'ママ株式会社',ch:'マ',tag:'化粧品メーカー・ドキドキ大勝負タイプ',risk:5,
+    ico:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="12.5" y="3.5" width="7" height="5.5" rx="1.2" fill="currentColor"/><rect x="14.3" y="9" width="3.4" height="3" fill="currentColor"/><rect x="7.5" y="12" width="17" height="16.5" rx="4.5" fill="currentColor"/><path d="M12 18.5h8M13.5 22.5h5" stroke="var(--c)" stroke-width="2" stroke-linecap="round"/><path d="M25.5 4.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="currentColor"/></svg>'},
+  food:{name:'ばあば株式会社',ch:'ば',tag:'お菓子メーカー・ほどほどタイプ',risk:3,div:'',
+    ico:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4.5c-4.6 0-11 9.6-11 15.5a5 5 0 0 0 5 5h12a5 5 0 0 0 5-5c0-5.9-6.4-15.5-11-15.5z" fill="currentColor"/><rect x="11" y="18" width="10" height="7" rx="1" fill="var(--c)"/></svg>'},
+  fund:{name:'パパママ・インデックス',ch:'投',tag:'投資信託・3社にまとめて分散投資',risk:2,
+    ico:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="currentColor"/><path d="M16 16V5a11 11 0 0 1 10.5 7.6z" fill="var(--c)"/><path d="M16 16l10.5-3.4A11 11 0 0 1 22.5 24.9z" fill="var(--c)" opacity=".55"/></svg>'},
+  nisa:{name:'パパママ・インデックス（NISA）',ch:'N',tag:'',risk:2,ico:''}
+};
+CO.papa.div='';CO.mama.div='もうけは新しい化粧品づくりに使う会社です';
+var LS='papamama-v2';
+var nf=new Intl.NumberFormat('ja-JP');
+function yen(n){return '¥'+nf.format(Math.round(n));}
+function absYen(n){return '¥'+nf.format(Math.abs(Math.round(n)));}
+function arrow(n){var r=Math.round(n);return r>0?'▲':(r<0?'▼':'―');}
+function cls(n){var r=Math.round(n);return r>0?'up':(r<0?'down':'');}
+function pctS(p){return (p>0?'+':'−')+Math.abs(p)+'%';}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function monthNum(k){return parseInt(String(k).slice(5),10);}
+function calm(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
+function HS(){return state&&state.cfg&&state.cfg.mode==='hs';}
+function t(a,b){return HS()?b:a;}
+function activeKeys(){return HS()?KEYS:KEYS.filter(function(k){return KID_KEYS.indexOf(k)>=0||state.bal[k]>0;});}
+function showFund(){return HS()||state.bal.fund>0||state.bal.nisa>0;}
+function invested(){var x=0;ALLH.forEach(function(k){x+=state.bal[k];});return x;}
+function isBankLike(co){return co==='bank'||co==='fund'||co==='nisa';}
+function nisaRoom(){var y=new Date().getFullYear(),used=state.nisaY.y===y?state.nisaY.used:0;return Math.max(0,Math.min(NISA_Y-used,NISA_ALL-state.cost.nisa));}
+function nisaUsedY(){return state.nisaY.y===new Date().getFullYear()?state.nisaY.used:0;}
+var HELP={
+  deadline:['締め切り','その月のルーレット・配当金・利息の対象になるのは、月末の2日前（締め切り）までに入れていたお金です。締め切りのあとに入れたお金は、次の月から対象になります。本物の株でも、配当をもらうには決まった日までに株を持っている必要があります。'],
+  fee:['手数料','会社にお金を入れるときと戻すときに、そのたびに少しお金がかかります。何度も出し入れすると、そのぶん減ってしまいます。'],
+  div:['配当金','会社がもうけの一部を、株を持っている人に配るお金です。毎月末に、銀行に自動で入ります。配当金を出さずに、もうけを新しい商品や工場づくりに使う会社もあります。'],
+  int:['利息','銀行にお金を預けておくと、お礼として少しお金が増えます。これが利息です。増え方は小さいけれど、預けたお金が減ることはありません。'],
+  risk:['ハラハラ度（リスク）','お金の増え方・減り方の大きさです。ハラハラ度が高い会社は、大きく増えることもあれば、大きく減ることもあります。'],
+  fund:['投資信託','いくつかの会社にまとめて少しずつ投資できる商品です。1社がうまくいかなくても、ほかの会社でうめ合わせできるので、値動きがおだやかになります。'],
+  nisa:['NISA','もうけに税金がかからない特別な口座です。18歳未満が使えるのは「こどもNISA」で、投資信託を毎月決まった額だけ買う「つみたて」でしか使えません。使える金額には上限があります。'],
+  tax:['税金','投資でもうけが出ると、そのもうけに税金がかかります（本物は約20%）。売ったときのもうけは「売った金額 − 手数料 − 買ったときの金額」で計算します。損をしたときは税金はかかりません。'],
+  news:['ニュース','毎月15日に、会社のうわさが届きます。良いニュースの会社はプラスが、悪いニュースの会社はマイナスが出やすくなります。でも、必ずそうなるわけではありません。'],
+  grace:['ルーレットの期限','月末ルーレットは、月末の日から次の月の7日まで回せます。それを過ぎると、その月はお休み（お金は変わりません）。']
+};
+function help(k){return '<button type="button" class="qm" data-act="help" data-k="'+k+'" aria-label="「'+HELP[k][0]+'」の説明">?</button>';}
+/* ---------- pixel sprites ---------- */
+var PXC={J:'#1E2433',A:'#8E96A8',a:'#5E6578',K:'#2B1D14',H:'#5A3420',h:'#8A5A36',S:'#FFD6B0',P:'#FF9A9A',N:'#3B57A0',n:'#263E7A',U:'#FFFFFF',R:'#E8414E',D:'#6B3F22',L:'#7FC8FF',G:'#F6C343',g:'#C9931F',W:'#FFFFFF',w:'#E9EEF5',C:'var(--c)',c:'var(--cs)',B:'#3B6CC8',Y:'#FFE08A',p:'#FFB3C7',m:'#9BD17A'};
+function pixSvg(rows,cls,label){
+  var h=rows.length,w=rows[0].length,o='';
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=rows[y].charAt(x);if(c!==' '&&c!=='.')o+='<rect x="'+x+'" y="'+y+'" width="1.02" height="1.02" fill="'+PXC[c]+'"/>';}
+  return '<svg class="pix '+(cls||'')+'" viewBox="0 0 '+w+' '+h+'" '+(label?'role="img" aria-label="'+label+'"':'aria-hidden="true"')+' shape-rendering="crispEdges">'+o+'</svg>';
+}
+var GIRL=["     KKKKK      ","    KHHHHHKK    ","   KHHhhHHHHK K ","  KHHHHHHHHHHKHK","  KHHSHHHHSHHKHK","  KHSSSSSSSSHKHK","  KSSSSSSSSSSKHK","  KSSSSSSSSSSK K","  KSPSSSSSSPSK  ","   KSSSSSSSSK   ","   KKNNUUNNKK   ","  KUKNNRRNNKUK  "," KUUKUURRUUKUUK "," KUKKUUUUUUKKUK ","  KSKUUUUUUKSK  ","   KNNNNNNNNK   ","  KNnNNnNNnNNK  ","  KKKKKKKKKKKK  ","   KSK    KSK   ","  KDDK    KDDK  "];
+var GIRL_HS=["     KKKKKK     ","    KHHHHHHK    ","   KHHHhhHHHK   ","  KHHHHHHHHGHK  ","  KHSSHHHHHHHK  ","  KHSSSSSSSSHK  "," KHSSSSSSSSSSHK "," KHSSSSSSSSSSHK "," KHSPSSSSSSPSHK "," KHHSSSSSSSSHHK "," KHHKKUUUUKKHHK ","  KNKNNURUNNKNK "," KNNKNNURUNNKNNK"," KNKKNNURUNNKKNK","  KSKNNNNNNNKSK ","   KAAAAAAAAK   ","  KAaAAaAAaAAK  ","  KaAAaAAaAAaK  ","  KKKKKKKKKKKK  ","   KSK    KSK   ","   KSK    KSK   ","   KUK    KUK   ","  KDDK    KDDK  "];
+var BOY=["    KKKKKKK     ","   KHHHHHHHK    ","  KHHHhhHHHHK   ","  KHHHHHHHHHHK  ","  KHHSHHSHHSHK  ","  KHSSSSSSSSHK  ","  KSSSSSSSSSSK  ","  KSSSSSSSSSSK  ","  KSSSSSSSSSSK  ","   KSSSSSSSSK   ","   KKJJJJJJKK   ","  KJKJJJGJJKJK  "," KJJKJJJJJJKJJK "," KJKKJJJGJJKKJK ","  KSKJJJJJJKSK  ","   KJJJJJJJJK   ","   KJJJJJJJJK   ","   KJJK  KJJK   ","  KJJK    KJJK  ","  KDDK    KDDK  "];
+var BOY_HS=["    KKKKKKK     ","   KHHHHHHHK    ","  KHHHHhhHHHK   ","  KHHHHHHHHHHK  ","  KHHHHHSSSHHK  ","  KHSSSSSSSSHK  ","  KSSSSSSSSSSK  ","  KSSSSSSSSSSK  ","  KSSSSSSSSSSK  ","   KSSSSSSSSK   ","   KKUUUUUUKK   ","  KNKNNURUNNKNK "," KNNKNNURUNNKNNK"," KNKKNNURUNNKKNK","  KSKNNNNNNNKSK ","   KNNNNNNNNK   ","   KAAAAAAAAK   ","   KAAAKKAAAK   ","   KAAK  KAAK   ","  KAAK    KAAK  ","  KAAK    KAAK  ","  KAAK    KAAK  ","  KKKK    KKKK  "];
+var FACE={
+  normal:[[5,6,'K'],[5,7,'K'],[10,6,'K'],[10,7,'K'],[6,8,'K'],[9,8,'K'],[7,9,'K'],[8,9,'K']],
+  happy:[[5,6,'K'],[4,7,'K'],[6,7,'K'],[10,6,'K'],[9,7,'K'],[11,7,'K'],[6,8,'K'],[7,8,'R'],[8,8,'R'],[9,8,'K'],[7,9,'K'],[8,9,'K']],
+  sad:[[5,7,'K'],[10,7,'K'],[4,6,'K'],[11,6,'K'],[5,8,'L'],[7,8,'K'],[8,8,'K'],[6,9,'K'],[9,9,'K']],
+  wow:[[5,6,'K'],[5,7,'K'],[10,6,'K'],[10,7,'K'],[7,8,'K'],[8,8,'K'],[7,9,'K'],[8,9,'K']]
+};
+function girl(face,label){
+  var hs=HS(),boy=state.child.sex==='boy',g=(boy?(hs?BOY_HS:BOY):(hs?GIRL_HS:GIRL)).map(function(r){return r.split('');});
+  (FACE[face]||FACE.normal).forEach(function(q){g[q[1]][q[0]]=q[2];});
+  return pixSvg(g.map(function(r){return r.join('');}),hs?'tall':'',label);
+}
+var PICO={
+  papa:["............","............","...KKKKKK...","..KWWKWWWK..",".KCCCCCCCCK.","KCCCCCCCCCCK","KCYCCCCCCYCK","KKKKKKKKKKKK",".KwK....KwK.","..K......K..","............","............"],
+  mama:["....KKKK....","...KCCCCK...","...KCCCCK...","...KCCCCK...","..KKKKKKKK..","..KGGGGGGK..","..KGGGGGGK..","..KKKKKKKK..","..KWWWWWWK..","..KWwWWWWK..","..KWwWWWWK..","..KKKKKKKK.."],
+  food:["............",".....KK.....","....KppK....","...KppppK...","....KppK....","....KWWK....","...KWWWWK...","....KWWK....","....KmmK....","...KmmmmK...","....KmmK....",".....KK....."],
+  fund:["...KKKKKK...","..KGGGGGGK..","...KKKKKK...","..KGGGGGGK..","...KKKKKK...","..KGGGGGGK..","...KKKKKK...","..KGGGGGGK..","...KKKKKK...","..KGGGGGGK..","...KKKKKK...","............"],
+  bank:[".....KK.....","...KKCCKK...",".KKCCCCCCKK.","KKKKKKKKKKKK",".KWK.KWK.KWK",".KWK.KWK.KWK",".KWK.KWK.KWK",".KWK.KWK.KWK","KKKKKKKKKKKK","KCCCCCCCCCCK","KKKKKKKKKKKK","............"]
+};
+function PIX(){return state&&state.cfg&&state.cfg.look!=='plain';}
+function coIco(k){return PIX()&&PICO[k]?pixSvg(PICO[k]):(k==='bank'?'銀':CO[k].ico);}
+var TIPS={
+  kid:['お金を何か所かに分けて持つと、ハラハラが少しへるよ。','手数料がかかるから、出し入れはよく考えてからにしよう。','銀行のお金はぜったいに減らないけど、増え方は小さいよ。','毎月15日には新聞が届くよ。会社のうわさをチェックしてね。','配当金は、会社がもうけの一部を配ってくれるお金だよ。','締め切りは月末の2日前。それまでに入れたお金がルーレットの対象だよ。','バッジはいくつ集まった？「記録」で見られるよ。','わからない言葉は「？」を押すと説明が出るよ。'],
+  hs:['1社に集中すると値動きが大きくなるよ。分けて持つのが基本。','売り買いのたびに手数料がかかるから、短い期間の出し入れは損しやすいよ。','NISAはもうけに税金がかからない口座。つみたてで使えるよ。','投資信託は3社にまとめて投資できるから、値動きがおだやか。','リボ払いは手数料がかかり続けるから要注意。「グラフ」で計算できるよ。','締め切りは月末の2日前。それまでに持っていた分が対象だよ。','わからない言葉は「？」を押すと説明が出るよ。']
+};
+var tipOff=0;
+function mascState(d){
+  if(tipOff>0){var L0=TIPS[HS()?'hs':'kid'];return [tipOff%3===0?'happy':'normal',L0[(d.now.getDate()+tipOff)%L0.length]];}
+  if(clk.st==='offline')return ['sad',t('インターネットにつながってないみたい…。つながったら、ルーレットや利息が動くよ。','インターネットにつながっていないみたい。つながるまで本番はお休みだよ。')];
+  if(clk.st==='ok'&&clockBad())return ['wow','スマホの時計がずれてるよ！正しい時刻に直してね。'];
+  if(d.evs.length&&!d.evs[0].preview){var e=d.evs[0];if(state.ev[e.type]!==e.key)return ['happy',e.type==='bday'?'お誕生日おめでとう！スペシャルルーレットを回してみて！':'メリークリスマス！スペシャルルーレットを回してみて！'];}
+  if(KEYS.some(function(k){return d.due[k]&&eligible(k,dueKey(d.now))>0;}))return ['happy',t('月末ルーレットの日だよ！「投資」から回しに行こう！','月末ルーレットの日だよ。「投資」から回そう！')];
+  var dd=deadlineDay(d.now)-d.now.getDate();
+  if(dd>=0&&dd<=2&&invested()+state.bank>0)return ['wow',(dd?'締め切りまであと'+dd+'日！':'今日が締め切り！')+t('入れるなら今のうちだよ。','買うなら今のうち。')];
+  if(d.now.getDate()===NEWS_DAY&&state.cfg.news)return ['happy',t('パパママ新聞が届いたよ！会社のうわさを読んでみよう。','経済新聞が届いたよ。会社のニュースをチェック！')];
+  if(state.wallet>0&&state.bank===0&&invested()===0)return ['normal',t('まずは「投資」で、おさいふのお金をじいじ銀行に預けよう！','まずは財布のお金を銀行に預けよう。投資はそこからだよ。')];
+  var L=TIPS[HS()?'hs':'kid'],i=(d.now.getDate()+tipOff)%L.length;
+  return ['normal',L[i]];
+}
+function mascHtml(d){
+  if(!PIX())return '';
+  var m=mascState(d);
+  var nm=state.child.sex==='boy'?'マネオ':'マネミ';
+  return '<button type="button" class="masc" data-act="masc" aria-label="'+nm+'のひとこと（押すと次のひとこと）"><span class="who">'+girl(m[0])+'<span>'+nm+'</span></span><span class="bub" aria-live="polite">'+m[1]+'<small>タップで次のひとこと</small></span></button>';
+}
+function slotOf(co){return co==='nisa'?'fund':(co||'hero');}
+
+/* ---------- state ---------- */
+var KEYRE=/^\d{4}-\d{2}$/;
+function mkAll(f){var o={};ALLH.forEach(function(k){o[k]=f();});return o;}
+function blank(){return {v:2,startKey:monthKey(new Date()),wallet:0,net:0,bal:mkAll(function(){return 0;}),done:mkAll(function(){return '';}),last:mkAll(function(){return null;}),cost:mkAll(function(){return 0;}),nisaY:{y:0,used:0},log:[],pin:'',child:{name:'',birth:'',sex:''},ev:{bday:'',xmas:''},hold:{papa:0,mama:0},hist:[],ach:{},cnt:{practice:0,newsHit:0,report:0,intro:0},bank:0,maxSeen:0,bankDone:'',fresh:(function(){var o=mkAll(function(){return [];});o.bank=[];return o;})(),cfg:{rate:0.5,fee:1,news:true,autoAmt:0,autoDay:1,autoLast:'',mode:'kid',look:'pixel',fs:'md'},tsumi:{amt:0,day:1,acct:'nisa',last:''},news:{},updatedAt:0};}
+function num(x){x=Number(x);return isFinite(x)&&x>0?x:0;}
+function snum(x){x=Number(x);return isFinite(x)?x:0;}
+function norm(s){
+  var b=blank();
+  if(!s||typeof s!=='object')return b;
+  if(KEYRE.test(String(s.startKey)))b.startKey=s.startKey;
+  b.wallet=Math.round(num(s.wallet));
+  b.net=Math.round(snum(s.net));
+  ALLH.forEach(function(k){
+    b.bal[k]=Math.round(num(s.bal&&s.bal[k]));
+    b.cost[k]=s.cost&&s.cost[k]!=null?Math.round(num(s.cost[k])):b.bal[k];
+    b.done[k]=(s.done&&KEYRE.test(String(s.done[k])))?s.done[k]:'';
+    var l=s.last&&s.last[k];
+    b.last[k]=(l&&KEYRE.test(String(l.m)))?{m:l.m,p:snum(l.p),sp:l.sp?1:0,text:String(l.text||'').slice(0,60)}:null;
+  });
+  if(/^\d{4}$/.test(String(s.pin)))b.pin=String(s.pin);
+  var c=s.child||{};
+  b.child={name:String(c.name||'').slice(0,12),birth:parseBirth(String(c.birth||''))?String(c.birth):'',sex:(c.sex==='boy'||c.sex==='girl')?c.sex:''};
+  ['bday','xmas'].forEach(function(t){var v=s.ev&&s.ev[t];b.ev[t]=/^\d{4}$/.test(String(v))?String(v):'';});
+  if(Array.isArray(s.log)){
+    b.log=s.log.slice(0,300).filter(function(e){
+      if(!e||typeof e!=='object')return false;
+      if(['in','out','buy','sell','spin','ev','dep','wd','int','div','fund'].indexOf(e.k)<0)return false;
+      if(['buy','sell','spin','fund','div'].indexOf(e.k)>=0&&ALLH.indexOf(e.co)<0)return false;
+      return true;
+    }).map(function(e){return {t:num(e.t),k:e.k,co:e.co||'',amt:(e.k==='spin'||e.k==='ev'||e.k==='fund')?Math.round(snum(e.amt)):Math.round(num(e.amt)),p:snum(e.p),text:String(e.text||'').slice(0,60),m:KEYRE.test(String(e.m))?e.m:'',e:e.k==='ev'?(e.e==='xmas'?'xmas':'bday'):'',f:Math.round(num(e.f)),c:Math.round(num(e.c)),x:Math.round(num(e.x))};});
+  }
+  KEYS.forEach(function(k){b.hold[k]=Math.min(999,Math.round(num(s.hold&&s.hold[k])));});
+  b.cnt.practice=Math.round(num(s.cnt&&s.cnt.practice));
+  b.bank=Math.round(num(s.bank));
+  b.maxSeen=num(s.maxSeen);
+  ['game','chip'].forEach(function(k){var v=Math.round(num(s.bal&&s.bal[k]));if(v>0)b.bank+=v;});
+  b.bankDone=KEYRE.test(String(s.bankDone))?s.bankDone:'';
+  ALLH.concat(['bank']).forEach(function(k){var l=s.fresh&&s.fresh[k];b.fresh[k]=Array.isArray(l)?l.filter(function(f){return f&&KEYRE.test(String(f.k))&&num(f.a)>0;}).map(function(f){return {k:f.k,a:Math.round(num(f.a))};}).slice(-24):[];});
+  var cf=s.cfg||{};
+  b.cfg.rate=[0,0.5,1].indexOf(Number(cf.rate))>=0?Number(cf.rate):0.5;
+  b.cfg.autoAmt=Math.min(100000,Math.round(num(cf.autoAmt)));
+  b.cfg.autoDay=Math.min(28,Math.max(1,Math.round(num(cf.autoDay))||1));
+  b.cfg.autoLast=KEYRE.test(String(cf.autoLast))?cf.autoLast:'';
+  b.cfg.fee=[0,1,2].indexOf(Number(cf.fee))>=0?Number(cf.fee):1;
+  b.cfg.news=cf.news!==false;
+  b.cfg.mode=cf.mode==='hs'?'hs':'kid';
+  b.cfg.look=cf.look==='plain'?'plain':'pixel';
+  b.cfg.fs=cf.fs==='lg'?'lg':'md';
+  var ts=s.tsumi||{};b.tsumi={amt:Math.min(100000,Math.round(num(ts.amt))),day:Math.min(28,Math.max(1,Math.round(num(ts.day))||1)),acct:ts.acct==='fund'?'fund':'nisa',last:KEYRE.test(String(ts.last))?ts.last:''};
+  if(s.nisaY&&/^\d{4}$/.test(String(s.nisaY.y)))b.nisaY={y:Number(s.nisaY.y),used:Math.round(num(s.nisaY.used))};
+  b.cnt.newsHit=Math.round(num(s.cnt&&s.cnt.newsHit));
+  b.cnt.report=Math.round(num(s.cnt&&s.cnt.report));
+  b.cnt.intro=s.cnt&&s.cnt.intro?1:0;
+  if(s.news&&typeof s.news==='object')Object.keys(s.news).filter(function(k){return KEYRE.test(k);}).sort().slice(-3).forEach(function(k){
+    var v=s.news[k],o={};
+    KEYS.forEach(function(c){var it=v&&v[c];if(it&&(it.d===1||it.d===-1)){var l=NEWS[c][it.d>0?'pos':'neg'];o[c]={d:it.d,i:Math.min(l.length-1,Math.max(0,Math.round(num(it.i))))};}});
+    if(o.papa||o.mama)b.news[k]=o;
+  });
+  if(s.ach&&typeof s.ach==='object')Object.keys(s.ach).forEach(function(k){if(/^[a-z0-9_]{1,20}$/.test(k))b.ach[k]=num(s.ach[k])||1;});
+  if(Array.isArray(s.hist))b.hist=s.hist.filter(function(h){return h&&KEYRE.test(String(h.m));}).map(function(h){return {m:h.m,a:Math.round(snum(h.a)),n:Math.round(snum(h.n))};}).slice(-60);
+  else b.hist=histFromLog(b);
+  b.updatedAt=num(s.updatedAt);
+  return b;
+}
+function histFromLog(b){
+  var a=0,n=0,by={},order=[];
+  b.log.slice().reverse().forEach(function(e){
+    if(!e.t)return;
+    if(e.k==='in'){a+=e.amt;n+=e.amt;}else if(e.k==='out'){a-=e.amt;n-=e.amt;}else if(e.k==='spin'||e.k==='ev'||e.k==='int'||e.k==='div'||e.k==='fund'){a+=e.amt;}else if(e.k==='buy'||e.k==='sell'){a-=(e.f||0)+(e.x||0);}
+    var m=monthKey(new Date(e.t));if(!(m in by))order.push(m);by[m]={a:a,n:n};
+  });
+  if(!order.length)return [];
+  var last=by[order[order.length-1]],da=(b.wallet+b.bank+ALLH.reduce(function(x,k){return x+b.bal[k];},0))-last.a,dn=b.net-last.n;
+  return order.slice(-60).map(function(m){return {m:m,a:by[m].a+da,n:by[m].n+dn};});
+}
+function totalAssets(){return state.wallet+state.bank+invested();}
+function recordHist(){
+  var m=monthKey(new Date()),a=totalAssets(),h=state.hist,l=h[h.length-1];
+  if(l&&l.m===m){l.a=a;l.n=state.net;}else{h.push({m:m,a:a,n:state.net});if(h.length>60)h.splice(0,h.length-60);}
+}
+function loadLocal(){try{var s=localStorage.getItem(LS);return s?JSON.parse(s):null;}catch(e){return null;}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+var state=norm(loadLocal()),bootUpd=state.updatedAt;
+
+/* ---------- remote save (account) ---------- */
+var dbDoc=null,dbReady=false,dbShared=false,saving=false,pending=false,saveMode='local';
+function setSaveMode(m){saveMode=m;var el=$('#saveStat');if(el)el.textContent=m==='family'?'保存：家族で共有している記録に保存しています（招待した家族のアカウントから、同じ記録を見て操作できます）。':m==='cloud'?'保存：この端末と、claude.ai のアカウントの両方に保存しています。':(m==='error'?'保存：この端末に保存しています（アカウントへの保存に失敗しました）。':'保存：この端末のブラウザに保存しています。');}
+function pushRemote(){
+  if(!dbDoc||!dbReady)return;
+  if(saving){pending=true;return;}
+  saving=true;
+  var p;
+  try{p=Promise.resolve(dbDoc.set(JSON.parse(JSON.stringify(state))));}catch(e){p=Promise.reject(e);}
+  p.then(function(){setSaveMode(dbShared?'family':'cloud');},function(){setSaveMode('error');}).then(function(){saving=false;if(pending){pending=false;pushRemote();}});
+}
+function withTimeout(p,ms){return new Promise(function(res){var d=false;var t=setTimeout(function(){if(!d){d=true;res(null);}},ms);Promise.resolve(p).then(function(v){if(!d){d=true;clearTimeout(t);res(v);}},function(){if(!d){d=true;clearTimeout(t);res(null);}});});}
+var intDone=false;
+function startInterest(){if(intDone)return;intDone=true;tryInterest();}
+function applyRemote(remote,base){
+  if(!remote||remote.updatedAt<=(base==null?state.updatedAt:base)||spinning)return false;
+  state=remote;saveLocal();cardsSig='';render();if(adm.open)renderAdm();return true;
+}
+var famUnsub=null;
+function finishDb(doc,remote,snap,shared){
+  applyRemote(remote,bootUpd);
+  dbDoc=doc;dbReady=true;dbShared=shared;
+  var fromCache=!!(snap&&snap.metadata&&snap.metadata.fromCache);
+  if(state.updatedAt>0&&(!remote||state.updatedAt>remote.updatedAt)&&!(fromCache&&!remote)){pushRemote();}
+  else if(state.updatedAt>0&&fromCache&&!remote){setSaveMode('local');}
+  else{setSaveMode(shared?'family':'cloud');}
+  if(shared&&!famUnsub&&doc.onSnapshot){
+    try{famUnsub=doc.onSnapshot(function(sn){
+      if(!sn||!sn.exists)return;
+      if(sn.metadata&&sn.metadata.hasPendingWrites)return;
+      var r=norm(JSON.parse(JSON.stringify(sn.data())));
+      if(applyRemote(r))toast(t('家族のだれかが記録を更新しました','記録が更新されました'));
+    },function(){});}catch(e){}
+  }
+}
+function initDb(){
+  var c=window.claude;
+  if(!c||!c.use){startInterest();return;}
+  Promise.all([c.use('user'),c.use('db')]).then(function(r){
+    var user=r[0],db=r[1];
+    if(!user||!db)return;
+    return Promise.resolve(user.id()).then(function(id){
+      var priv=db.collection('data/users/'+id).doc('papamama2'),fam=db.collection('family').doc('main');
+      function rd(sn){return sn&&sn.exists?norm(JSON.parse(JSON.stringify(sn.data()))):null;}
+      return withTimeout(fam.get(),10000).then(function(fs){
+        if(fs){
+          var fr=rd(fs);
+          if(fr)return finishDb(fam,fr,fs,true);
+          if(fs.metadata&&fs.metadata.fromCache)return finishDb(fam,null,fs,true);
+          return withTimeout(priv.get(),10000).then(function(ps){finishDb(fam,rd(ps),ps,true);if(state.updatedAt>0)pushRemote();});
+        }
+        return withTimeout(priv.get(),10000).then(function(ps){if(ps)finishDb(priv,rd(ps),ps,false);});
+      });
+    });
+  }).catch(function(){}).then(startInterest);
+}
+
+/* ---------- derived ---------- */
+var cur=null,ticket=null,rp=null,spinning=false,rot=0,preview=null,themeNow=null;
+function derive(){
+  var now=new Date();
+  var d={now:now,day:now.toDateString()};
+  d.invested=invested();
+  d.assets=state.wallet+d.invested+state.bank;
+  d.profit=d.assets-state.net;
+  d.due={};
+  KEYS.forEach(function(k){d.due[k]=isDue(state,k,now);});
+  if(preview){var nb=nextBday(state.child,now);d.evs=[{type:preview,key:'pv',age:preview==='bday'&&nb?nb.age:0,end:now,preview:true}];}
+  else d.evs=findEvents(state.child,now);
+  return d;
+}
+function feeOf(n,co){if(co==='fund'||co==='nisa')return 0;var r=state.cfg.fee;return r&&n>0?Math.max(1,Math.ceil(n*r/100)):0;}
+function taxOfSale(co,n){
+  var bal=state.bal[co]||0,cp=bal>0?Math.round(state.cost[co]*Math.min(1,n/bal)):0,f=feeOf(n,co),gain=n-f-cp;
+  return {cp:cp,f:f,gain:gain,x:HS()&&co!=='nisa'&&gain>0?Math.floor(gain*TAX/100):0};
+}
+function missKey(co,t){
+  if(t.getDate()>deadlineDay(t))return monthKey(t);
+  if(!isBankLike(co)&&isDue(state,co,t))return dueKey(t);
+  return '';
+}
+function addFresh(co,k,a){if(!k||a<=0)return;var l=state.fresh[co],x=l[l.length-1];if(x&&x.k===k)x.a+=a;else l.push({k:k,a:a});}
+function takeFresh(co,a){var l=state.fresh[co];while(a>0&&l.length){var f=l[l.length-1],x=Math.min(f.a,a);f.a-=x;a-=x;if(!f.a)l.pop();}}
+function eligible(co,K){return Math.max(0,state.bal[co]-freshSum(state.fresh[co],K));}
+function upKey(co,now){return !isBankLike(co)&&isDue(state,co,now)?dueKey(now):(isBankLike(co)&&state.bankDone>=monthKey(now)?nextMonth(monthKey(now)):monthKey(now));}
+function dlineHtml(now){
+  var dd=deadlineDay(now),dt=now.getDate(),m=now.getMonth()+1;
+  if(dt<=dd)return '<p class="dline'+(dd-dt<=2?' hot':'')+'">'+t('今月のしめきり：','今月の締め切り：')+m+'/'+dd+(dt===dd?t('（今日まで！）','（今日まで）'):'（あと'+(dd-dt)+'日）')+help('deadline')+'</p>';
+  return '<p class="dline">'+t('今月のしめきり（'+m+'/'+dd+'）は過ぎました。今入れたお金は来月の分から','今月の締め切り（'+m+'/'+dd+'）は過ぎました。今から買う分は来月から対象')+help('deadline')+'</p>';
+}
+function applyInterest(){
+  var now=new Date(),K=dueKey(now);
+  if(!state.bankDone){state.bankDone=K;return {changed:true,total:0,div:0,fund:0};}
+  if(K<=state.bankDone)return {changed:false,total:0,div:0,fund:0};
+  var c=nextMonth(state.bankDone),total=0,div=0,fd=0,fp=null,guard=0,hs=HS();
+  while(c<=K&&guard++<36){
+    var e=Math.max(0,state.bank-freshSum(state.fresh.bank,c)),gi=Math.floor(e*state.cfg.rate/100),tx=hs?Math.floor(gi*TAX/100):0,i=gi-tx;
+    if(i>0){state.bank+=i;total+=i;state.log.unshift({t:Date.now(),k:'int',co:'',amt:i,p:state.cfg.rate,text:'',m:c,e:'',f:0,x:tx});}
+    state.fresh.bank=state.fresh.bank.filter(function(f){return f.k>c;});
+    if(c>=state.startKey)Object.keys(DIVR).forEach(function(k){
+      var pe=Math.max(0,state.bal[k]-freshSum(state.fresh[k],c)),g=Math.floor(pe*DIVR[k]/100),x=hs?Math.floor(g*TAX/100):0,dv=g-x;
+      if(dv>0){state.bank+=dv;div+=dv;state.log.unshift({t:Date.now(),k:'div',co:k,amt:dv,p:DIVR[k],text:'',m:c,e:'',f:0,x:x});}
+    });
+    if(state.bal.fund+state.bal.nisa>0){
+      var sum=0;KEYS.forEach(function(k){sum+=WHEEL[k][pickIdx(k,c)].p;});
+      var pf=Math.round(sum/KEYS.length*10)/10;fp=pf;
+      FUNDS.forEach(function(h){var el=Math.max(0,state.bal[h]-freshSum(state.fresh[h],c));if(el>0){var dd=newBalance(el,pf)-el;state.bal[h]+=dd;fd+=dd;state.log.unshift({t:Date.now(),k:'fund',co:h,amt:dd,p:pf,text:'',m:c,e:'',f:0});}});
+    }
+    FUNDS.forEach(function(h){state.fresh[h]=state.fresh[h].filter(function(f){return f.k>c;});});
+    c=nextMonth(c);
+  }
+  state.bankDone=K;
+  return {changed:true,total:total,div:div,fund:fd,fp:fp};
+}
+function applyAuto(){
+  var cf=state.cfg,now=new Date();
+  if(!(cf.autoAmt>0))return 0;
+  var K=now.getDate()>=cf.autoDay?monthKey(now):monthKey(new Date(now.getFullYear(),now.getMonth()-1,1));
+  if(!cf.autoLast){cf.autoLast=K;return -1;}
+  var c=nextMonth(cf.autoLast),got=0,g=0;
+  while(c<=K&&g++<12){state.wallet+=cf.autoAmt;state.net+=cf.autoAmt;got+=cf.autoAmt;state.log.unshift({t:Date.now(),k:'in',co:'',amt:cf.autoAmt,p:0,text:'auto',m:c,e:'',f:0});c=nextMonth(c);}
+  if(K>cf.autoLast)cf.autoLast=K;
+  return got;
+}
+function buyRaw(co,n,text){
+  var now=new Date(),mk=missKey(co,now);
+  state.bank-=n;takeFresh('bank',n);state.bal[co]+=n;state.cost[co]+=n;addFresh(co,mk,n);
+  if(co==='nisa'){var yy=now.getFullYear();if(state.nisaY.y!==yy)state.nisaY={y:yy,used:0};state.nisaY.used+=n;}
+  state.log.unshift({t:Date.now(),k:'buy',co:co,amt:n,p:0,text:text||'',m:'',f:0,c:n,x:0});
+}
+function tsKey(day,now){return now.getDate()>=day?monthKey(now):monthKey(new Date(now.getFullYear(),now.getMonth()-1,1));}
+function applyTsumi(){
+  var ts=state.tsumi;
+  if(!HS()||!(ts.amt>0))return null;
+  var now=new Date(),K=tsKey(ts.day,now);
+  if(!ts.last){ts.last=K;return {changed:true,bought:0,short:0};}
+  var c=nextMonth(ts.last),bought=0,short=0,g=0;
+  while(c<=K&&g++<12){
+    var n=ts.amt;
+    if(state.bank<n){short++;}
+    else{
+      var a1=ts.acct==='nisa'?Math.min(n,nisaRoom()):0,a2=n-a1;
+      if(a1>0)buyRaw('nisa',a1,'tsumi');
+      if(a2>0)buyRaw('fund',a2,'tsumi');
+      bought+=n;
+    }
+    c=nextMonth(c);
+  }
+  if(K>ts.last)ts.last=K;
+  return {changed:true,bought:bought,short:short};
+}
+var clk={ok:null,st:'checking',base:0,perf:0};
+function serverNow(){return clk.base+(performance.now()-clk.perf);}
+function clockBad(){return clk.ok?Math.abs(Date.now()-serverNow())>2*3600000:true;}
+function clockMsg(){return clk.st==='checking'?'時刻を確認しています。少し待ってから、もう一度押してね。':clk.st==='offline'?'インターネットにつながっていないので、本番のルーレットはお休みです（練習はできます）。':'端末の日付・時刻がずれているため、本番のルーレットはお休みです。';}
+function checkClock(){
+  clk.ok=null;clk.st='checking';
+  try{
+    fetch('index.html?clk='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){
+      var d=r.headers.get('Date'),tm=d?Date.parse(d):NaN;
+      if(isFinite(tm)){clk.ok=true;clk.st='ok';clk.base=tm;clk.perf=performance.now();}else clk.st='offline';
+      render();if(!clockBad()&&intDone)tryInterest();
+    }).catch(function(){clk.st='offline';render();});
+  }catch(e){clk.st='offline';}
+}
+function noteTime(){if(!clockBad()&&Date.now()>(state.maxSeen||0))state.maxSeen=Date.now();}
+function tryInterest(){
+  if(spinning||clockBad())return;
+  var r=applyInterest(),au=applyAuto(),ts=applyTsumi();
+  if(!r.changed&&!au&&!ts)return;
+  commit();
+  var msg=[];
+  if(au>0)msg.push(t('おこづかい '+yen(au)+' がおさいふに入りました！','おこづかい '+yen(au)+' が入りました'));
+  if(r.total>0)msg.push(t('じいじ銀行の利息 ','銀行の利息（税金を引いた後） ')+yen(r.total));
+  if(r.div>0)msg.push(t('配当金 ','配当金（税金を引いた後） ')+yen(r.div));
+  if(r.fp!=null)msg.push(t('インデックス ','投資信託 ')+pctS(r.fp));
+  if(ts&&ts.bought>0)msg.push('つみたてで投資信託を '+yen(ts.bought)+' 買いました');
+  if(ts&&ts.short>0)msg.push('銀行のお金が足りず、つみたてできない月がありました');
+  if(msg.length)toast(msg.join('／'));
+}
+function ensureNews(now){
+  if(!state.cfg.news||now.getDate()<NEWS_DAY)return false;
+  var k=monthKey(now);if(state.news[k])return false;
+  var o={};KEYS.forEach(function(c){var d=rnd()<0.5?1:-1,l=NEWS[c][d>0?'pos':'neg'];o[c]={d:d,i:Math.floor(rnd()*l.length)%l.length};});
+  state.news[k]=o;
+  var ks=Object.keys(state.news).sort();while(ks.length>3)delete state.news[ks.shift()];
+  return true;
+}
+function newsFor(co,K){if(!state.cfg.news)return 0;var n=state.news[K];return n&&n[co]?n[co].d:0;}
+function pickIdx(co,K){
+  var d=newsFor(co,K),w=WHEEL[co].map(function(sg){return d&&((sg.p>0)===(d>0))?2:1;}),sum=0,r;
+  w.forEach(function(x){sum+=x;});r=rnd()*sum;
+  for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i;}
+  return w.length-1;
+}
+function newsHtml(d){
+  if(!state.cfg.news)return '';
+  var now=d.now,k=monthKey(now),n=state.news[k],m=now.getMonth()+1;
+  var title=t('パパママ新聞','パパママ経済新聞');
+  if(!n)return '<section class="news" aria-label="'+title+'"><p class="nwait">'+title+t('は毎月'+NEWS_DAY+'日にとどくよ（あと','は毎月'+NEWS_DAY+'日発行（あと')+(NEWS_DAY-now.getDate())+t('日）','日）')+'</p></section>';
+  var items=activeKeys().filter(function(c){return n[c];}).map(function(c){
+    var it=n[c],pos=it.d>0,txt=NEWS[c][pos?'pos':'neg'][it.i];
+    return '<div class="nitem '+c+'"><span class="badge" aria-hidden="true">'+coIco(c)+'</span><div><h3><span class="'+(HS()?'':'sr')+'">'+CO[c].name+'：</span>'+txt+'</h3><p class="nhint"><span class="ntag '+(pos?'pos':'neg')+'">'+(pos?t('よい知らせ','良いニュース'):t('わるい知らせ','悪いニュース'))+'</span> '+t('月末は'+(pos?'プラス':'マイナス')+'になりやすい…かも？','今月のルーレットは'+(pos?'プラス':'マイナス')+'が出やすい')+'</p></div></div>';
+  }).join('');
+  var dd=deadlineDay(now);
+  return '<section class="news" aria-labelledby="h-news"><div class="nhead"><h2 id="h-news">'+title+'</h2><span>'+m+'月'+NEWS_DAY+'日号</span></div>'+items
+    +'<p class="nfoot">'+t('ニュースは当たりやすさを少し変えるだけ。はずれることもあります。'+m+'月分のルーレットの対象は、しめきり '+m+'/'+dd+' までに入れたお金です。','ニュースは出やすさを少し変えるだけで、必ずそうなるわけではありません。'+m+'月分の対象は、締め切り '+m+'/'+dd+' までに持っていた分です。')+help('news')+'</p></section>';
+}
+function curEv(t){if(!cur)return null;for(var i=0;i<cur.evs.length;i++)if(cur.evs[i].type===t)return cur.evs[i];return null;}
+function md(d){return (d.getMonth()+1)+'/'+d.getDate();}
+
+/* ---------- special-day look ---------- */
+function applyTheme(d){
+  var e=d.evs[0],v=e?(e.type==='xmas'?'xmas':'bday-'+(state.child.sex||'n')):'';
+  if(v===themeNow)return;
+  themeNow=v;
+  var root=document.documentElement;
+  if(v)root.setAttribute('data-ev',v);else root.removeAttribute('data-ev');
+  buildFx(e?e.type:'');
+}
+var CONF=['#F2B430','#E0408A','#1F6FE0','#13A36E','#E4572E','#8B5CF6'];
+function particle(type,burst){
+  var i=document.createElement('i'),snow=type==='xmas'&&!burst,sz=snow?4+Math.random()*6:6+Math.random()*6;
+  i.className=snow?'s':('c'+(burst?' b':''));
+  var dur=burst?2.4+Math.random()*1.8:(snow?7+Math.random()*7:5+Math.random()*5);
+  i.style.left=(Math.random()*100)+'%';
+  i.style.width=sz+'px';i.style.height=(snow?sz:sz*1.5)+'px';
+  if(!snow)i.style.background=CONF[Math.floor(Math.random()*CONF.length)];
+  i.style.animationDuration=dur+'s';
+  i.style.animationDelay=(burst?Math.random()*0.6:-Math.random()*dur)+'s';
+  i.style.setProperty('--dx',Math.round(Math.random()*80-40)+'px');
+  i.style.setProperty('--r',Math.round(Math.random()*720-360)+'deg');
+  return i;
+}
+function buildFx(type){
+  var fx=$('#fx');fx.innerHTML='';
+  if(!type||calm()||HS())return;
+  var n=type==='xmas'?26:20;
+  for(var k=0;k<n;k++)fx.appendChild(particle(type,false));
+}
+function burst(){
+  if(calm()||HS())return;
+  var fx=$('#fx'),list=[];
+  for(var k=0;k<44;k++){var i=particle('bday',true);list.push(i);fx.appendChild(i);}
+  setTimeout(function(){list.forEach(function(i){if(i.parentNode)i.parentNode.removeChild(i);});},5200);
+}
+function cakeSvg(age){
+  var n=Math.max(1,Math.min(age||1,7)),c='',w=56/n;
+  for(var k=0;k<n;k++){var x=20+w*k+w/2;c+='<rect x="'+(x-2.5).toFixed(1)+'" y="22" width="5" height="16" rx="1.5" fill="'+(k%2?'#FFE08A':'#FFFFFF')+'"/><path d="M'+x.toFixed(1)+' 11c3 4 4 6 0 9c-4-3-3-5 0-9z" fill="#FFB020"/><circle cx="'+x.toFixed(1)+'" cy="17" r="1.6" fill="#FFF3B0"/>';}
+  return '<svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="48" cy="86" rx="42" ry="7" fill="rgba(0,0,0,.18)"/><ellipse cx="48" cy="82" rx="40" ry="7" fill="#FFFFFF"/>'
+   +'<rect x="12" y="56" width="72" height="26" rx="6" fill="#F7D9B5"/><rect x="12" y="66" width="72" height="5" fill="var(--e2)"/>'
+   +'<path d="M12 60c0-6 3-8 8-8h56c5 0 8 2 8 8v2c-3 0-4 5-7 5s-4-5-7-5-4 6-7 6-4-6-7-6-4 5-7 5-4-5-7-5-4 6-7 6-4-6-7-6-4 5-7 5-4-5-7-5z" fill="#FFFFFF"/>'
+   +'<rect x="18" y="36" width="60" height="20" rx="5" fill="#F2C99A"/><path d="M18 41c0-4 2-5 5-5h50c3 0 5 1 5 5v1c-2 0-3 4-6 4s-3-4-6-4-3 4-6 4-3-4-6-4-3 4-6 4-3-4-6-4-3 4-6 4-3-4-6-4-3 4-5 4z" fill="#FFFFFF"/>'
+   +c+'<circle cx="30" cy="74" r="2.4" fill="#E0408A"/><circle cx="48" cy="76" r="2.4" fill="#1F6FE0"/><circle cx="66" cy="74" r="2.4" fill="#13A36E"/></svg>';
+}
+function treeSvg(){
+  return '<svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="48" cy="88" rx="40" ry="6" fill="#FFFFFF" opacity=".9"/><rect x="42" y="74" width="12" height="13" rx="2" fill="#7A4A21"/>'
+   +'<path d="M48 44 18 78h60z" fill="#13703F"/><path d="M48 44 18 78h30z" fill="#0F5A33"/>'
+   +'<path d="M48 28 24 60h48z" fill="#1E8A4C"/><path d="M48 28 24 60h24z" fill="#177040"/>'
+   +'<path d="M48 13 30 42h36z" fill="#2DB866"/><path d="M48 13 30 42h18z" fill="#22A055"/>'
+   +'<path d="M48 3l3.2 6.6 7.2 1-5.2 5 1.3 7.2L48 19.4l-6.5 3.4 1.3-7.2-5.2-5 7.2-1z" fill="#F2B430" stroke="#FFF3B0" stroke-width="1"/>'
+   +'<circle cx="40" cy="36" r="3" fill="#FFFFFF"/><circle cx="56" cy="52" r="3.4" fill="#F2B430"/><circle cx="36" cy="56" r="3.4" fill="#C8102E" stroke="#fff" stroke-width="1"/><circle cx="60" cy="70" r="3.6" fill="#C8102E" stroke="#fff" stroke-width="1"/><circle cx="32" cy="72" r="3.4" fill="#F2B430"/><circle cx="50" cy="64" r="2.6" fill="#FFFFFF"/></svg>';
+}
+function evCls(t){return 'ev-'+(t==='xmas'?'xmas':'bday-'+(state.child.sex||'n'));}
+function evHtml(d){
+  return d.evs.map(function(e){
+    var done=!e.preview&&state.ev[e.type]===e.key,inv=invested(),endS=md(e.end),title,pic,sub;
+    if(e.type==='bday'){title=(state.child.name?esc(state.child.name)+' ':'')+(e.age>0?e.age+'さいの':'')+'お誕生日おめでとう！';pic=cakeSvg(e.age);}
+    else{title=(state.child.name?esc(state.child.name)+'、':'')+'メリークリスマス！';pic=treeSvg();}
+    if(e.preview)sub='演出のプレビュー中です。ルーレットは練習だけできます。';
+    else if(done)sub='スペシャルルーレットはまわしました。また来年のお楽しみ！';
+    else if(inv>0)sub=endS+' までに1回だけ、必ずふえるスペシャルルーレットがまわせるよ！';
+    else sub='必ずふえるスペシャルルーレットがまわせるよ（'+endS+'まで）。先に会社にお金を入れよう！';
+    return '<section class="evc '+evCls(e.type)+'" aria-label="'+(e.type==='bday'?'お誕生日':'クリスマス')+'">'+pic+'<div><h2>'+title+'</h2><p>'+sub+'</p></div><div class="evb">'
+      +'<button type="button" class="btn btn-gold" data-act="openEv" data-ev="'+e.type+'">'+(done||e.preview?'スペシャルルーレットを見る':'スペシャルルーレットをまわす！')+'</button>'
+      +(e.preview?'<button type="button" class="btn btn-ghost" data-act="pvEnd">プレビューを終わる</button>':'')
+      +'</div></section>';
+  }).join('');
+}
+
+/* ---------- render ---------- */
+function cdHtml(d){
+  var now=d.now,y=now.getFullYear(),m=now.getMonth(),ld=lastDay(y,m),left=ld-now.getDate();
+  var spinnable=KEYS.some(function(k){return d.due[k]&&eligible(k,dueKey(d.now))>0;});
+  var anyDue=KEYS.some(function(k){return d.due[k];});
+  if(spinnable)return '<div class="cd hot">'+t('月末ルーレットがまわせます！「投資」から会社カードを開いてまわそう','月末ルーレットが回せます（「投資」の各会社のカードから）')+'<br><button type="button" class="btn cdgo" data-act="tab" data-t="invest">投資を開く</button></div>';
+  if(left===0)return '<div class="cd">'+(anyDue?t('今日は月末！ 会社にお金を入れていないと、ルーレットはまわせません','今日は月末。締め切りまでに持っていない会社は対象外です'):t('今日は月末！ ルーレットはまわし済みです','今日は月末。ルーレットは回し終わっています'))+'</div>';
+  return '<div class="cd">'+t('次の月末ルーレットまで あと','次の月末ルーレットまで あと')+left+'日（'+(m+1)+'/'+ld+'）</div>';
+}
+function heroHtml(d){
+  var first=state.log.length===0;
+  var plab=HS()?'これまでの増減':(d.profit<-0.5?'損':'もうけ');
+  return '<div class="coin" aria-hidden="true">¥</div>'
+    +'<h2 class="lbl" id="h-assets">'+t('いまの資産','資産の合計')+'</h2>'
+    +'<div class="big">'+yen(d.assets)+'</div>'
+    +(first?'<p class="hint">'+t('パパ・ママにおこづかいをおさいふに入れてもらったら、じいじ銀行に預けよう。投資できるのは、銀行のお金だけです。増えるか減るかは、月末のルーレットで決まります。','財布のお金を銀行に預け、銀行のお金で株や投資信託を買います。株の値段は毎月末のルーレットで動きます。')+'</p>':'')
+    +'<div class="stats">'
+    +'<div class="stat"><span class="k">'+t('おさいふ','財布')+'</span><span class="v">'+yen(state.wallet)+'</span></div>'
+    +'<div class="stat"><span class="k">'+t('銀行','銀行')+'</span><span class="v">'+yen(state.bank)+'</span></div>'
+    +'<div class="stat"><span class="k">'+t('投資中','投資')+'</span><span class="v">'+yen(d.invested)+'</span></div>'
+    +'<div class="stat"><span class="k">'+plab+'</span><span class="v '+cls(d.profit)+'">'+arrow(d.profit)+' '+absYen(d.profit)+'</span></div>'
+    +'</div>'
+    +(clk.st==='offline'?'<div class="cd clockbad">インターネットにつながっていません。つながるまで、本番のルーレット・利息・配当金・おこづかいの自動追加はお休みです（練習はできます）。</div>':(clk.st==='ok'&&clockBad()?'<div class="cd clockbad">端末の日付・時刻がずれています。正しい時刻に直すまで、本番のルーレット・利息・配当金はお休みです。</div>':cdHtml(d)))
+    +'<p class="hint" style="font-size:15px">'+t('おこづかいを入れたり、使った分を引いたりするのは、パパ・ママが管理画面からします。','おこづかいの追加と、使った分の記録は、保護者が管理画面で行います。')+'</p>';
+}
+function freshNote(co,now){
+  var K=upKey(co,now),fr=freshSum(state.fresh[co],K);
+  if(fr<=0)return '';
+  return '<p class="dnote">'+t('そのうち '+yen(fr)+' はしめきりのあとに入れたので、'+monthNum(nextMonth(K))+'月分'+(co==='bank'?'の利息':'のルーレット')+'から対象です','うち '+yen(fr)+' は締め切り後に入れたので、'+monthNum(nextMonth(K))+'月分から対象')+'</p>';
+}
+function bankHtml(d){
+  var b=state.bank,li=null;
+  var bIco=coIco('bank');
+  for(var i=0;i<state.log.length;i++)if(state.log[i].k==='int'){li=state.log[i];break;}
+  var pips='';for(var j=1;j<=5;j++)pips+='<span class="pip"></span>';
+  return '<div class="co-head"><span class="badge" aria-hidden="true">'+bIco+'</span><div><h3 id="n-bank">'+t('じいじ銀行','じいじ銀行')+'</h3><p class="tag">'+t('ぜったいに減らない・ここから投資できる','預けたお金は減らない・ここから投資できる')+'</p></div></div>'
+    +'<div class="risk"><span>'+t('ハラハラ度','リスク')+help('risk')+'</span><span class="pips" role="img" aria-label="5段階の0">'+pips+'</span></div>'
+    +'<div class="bal"><span class="k">'+t('預けているお金','預けているお金')+'</span><span class="v">'+yen(b)+'</span><span class="last">'+t('利息：毎月 +'+state.cfg.rate+'%（月末に自動でつく）','利息：月 +'+state.cfg.rate+'%（月末に、税金20%を引いて入る）')+(li?'・前回 '+(li.m?monthNum(li.m)+'月分 ':'')+'+'+yen(li.amt):'')+help('int')+'</span></div>'
+    +freshNote('bank',d.now)
+    +dlineHtml(d.now)
+    +'<div class="co-btns">'
+    +'<button type="button" class="btn btn-solid" data-act="open" data-mode="dep" data-co="bank">'+t('預ける','預ける')+'</button>'
+    +'<button type="button" class="btn btn-outline" data-act="open" data-mode="wd" data-co="bank"'+(b>0?'':' disabled')+'>'+t('引き出す','引き出す')+'</button>'
+    +'</div>';
+}
+function divHtml(k){
+  var r=DIVR[k];
+  if(!r)return '<p class="dnote">'+t('配当金：なし（'+CO[k].div+'）','配当金なし（'+CO[k].div+'）')+help('div')+'</p>';
+  var l=null;for(var i=0;i<state.log.length;i++)if(state.log[i].k==='div'&&state.log[i].co===k){l=state.log[i];break;}
+  return '<p class="dnote">'+t('配当金：毎月 +'+r+'%（月末にじいじ銀行へ）','配当金：月 '+r+'%（税金を引いて、月末に銀行へ）')+(l?'・前回 '+(l.m?monthNum(l.m)+'月分 ':'')+'+'+yen(l.amt):'')+help('div')+'</p>';
+}
+function plHtml(k){
+  if(!HS())return '';
+  var v=state.bal[k],c=state.cost[k],d=v-c;
+  if(!v&&!c)return '';
+  return '<p class="pl">買った金額 '+yen(c)+'・差 <span class="'+cls(d)+'">'+arrow(d)+' '+absYen(d)+(c>0?'（'+(d>=0?'+':'−')+Math.abs(d/c*100).toFixed(1)+'%）':'')+'</span></p>';
+}
+function nisaBar(){
+  var uy=nisaUsedY(),ua=state.cost.nisa;
+  return '<div class="nisab"><span>NISA'+help('nisa')+' 今年使った金額：'+yen(uy)+' / '+yen(NISA_Y)+'</span><span class="bar"><i style="width:'+Math.min(100,uy/NISA_Y*100).toFixed(1)+'%"></i></span>'
+    +'<span>NISA 合計：'+yen(ua)+' / '+yen(NISA_ALL)+'</span><span class="bar"><i style="width:'+Math.min(100,ua/NISA_ALL*100).toFixed(1)+'%"></i></span></div>';
+}
+function fundHtml(d){
+  var c=CO.fund,lf=null;for(var i=0;i<state.log.length;i++)if(state.log[i].k==='fund'){lf=state.log[i];break;}
+  var pips='';for(var j=1;j<=5;j++)pips+='<span class="pip'+(j<=c.risk?' on':'')+'"></span>';
+  return '<div class="co-head"><span class="badge" aria-hidden="true">'+coIco('fund')+'</span><div><h3 id="n-fund">'+c.name+'</h3><p class="tag">'+t('3つの会社にまとめて投資できる','投資信託・3社にまとめて投資・手数料なし')+'</p></div></div>'
+    +'<div class="risk"><span>'+t('ハラハラ度','リスク')+help('risk')+'</span><span class="pips" role="img" aria-label="5段階の'+c.risk+'">'+pips+'</span></div>'
+    +'<div class="acct">'
+    +'<div class="bal"><span class="k">'+t('ふつうの口座','ふつうの口座（税金あり）')+'</span><span class="v">'+yen(state.bal.fund)+'</span>'+plHtml('fund')+'</div>'
+    +(HS()||state.bal.nisa>0?'<div class="bal"><span class="k">NISA口座（税金なし）</span><span class="v">'+yen(state.bal.nisa)+'</span>'+plHtml('nisa')+'</div>':'')
+    +'</div>'
+    +'<p class="dnote">'+t('月末に、3つの会社のルーレットの平均で自動的にふえたりへったりします','毎月末、3社のルーレットの平均で値段が自動的に変わります')+(lf?'・前回 '+(lf.m?monthNum(lf.m)+'月 ':'')+pctS(lf.p):'')+help('fund')+'</p>'
+    +(HS()?'<p class="tsline">'+(state.tsumi.amt>0?'つみたて：毎月'+state.tsumi.day+'日に '+yen(state.tsumi.amt)+'（'+(state.tsumi.acct==='nisa'?'NISA':'ふつうの口座')+'）':'つみたて：まだ設定していません')+'</p>'
+      +nisaBar()+'<p class="dnote">18歳未満が使えるのは「こどもNISA」で、買えるのは投資信託だけ（2027年に始まる制度）。本物と同じく、NISAで買えるのは「つみたて」（毎月決まった日に決まった額を自動で買う）だけです。使える金額は本物の100分の1です。</p>':'')
+    +freshNote('fund',d.now)
+    +dlineHtml(d.now)
+    +'<div class="co-btns">'
+    +'<button type="button" class="btn btn-solid" data-act="open" data-mode="buy" data-co="fund">'+t('入れる','買う')+'</button>'
+    +'<button type="button" class="btn btn-outline" data-act="open" data-mode="sell" data-co="fund"'+(state.bal.fund>0?'':' disabled')+'>'+t('戻す','売る')+'</button>'
+    +(HS()?'<button type="button" class="btn btn-outline" data-act="open" data-mode="sell" data-co="nisa"'+(state.bal.nisa>0?'':' disabled')+'>NISAで売る</button>'
+      +'<button type="button" class="btn btn-gold" data-act="tsOpen">つみたて設定</button>':'')
+    +'</div>';
+}
+function tsHtml(){
+  var ts=state.tsumi,days='';for(var i=1;i<=28;i++)days+='<option value="'+i+'"'+(ts.day===i?' selected':'')+'>毎月'+i+'日</option>';
+  return '<div class="ticket fund" role="group" aria-labelledby="ts-title"><h3 id="ts-title">つみたて設定</h3>'
+    +'<p class="info">毎月決まった日に、銀行のお金で「パパママ・インデックス」を自動で買います。手数料はかかりません。その日を過ぎてアプリを開いたときに買います。</p>'
+    +'<div class="fld"><label for="tsAmt">毎月の金額（0で止める）</label><input id="tsAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="'+(ts.amt||'')+'"></div>'
+    +'<div class="chips">'+[500,1000,2000].map(function(a){return '<button type="button" class="chip" data-act="tsChip" data-amt="'+a+'">'+nf.format(a)+'</button>';}).join('')+'</div>'
+    +'<div class="fld"><label for="tsDay">買う日</label><select id="tsDay">'+days+'</select></div>'
+    +'<fieldset class="fld"><legend>口座</legend><div class="rcs"><label class="rc"><input type="radio" name="tsAcct" value="nisa"'+(ts.acct==='nisa'?' checked':'')+'><span>NISA（税金なし）</span></label><label class="rc"><input type="radio" name="tsAcct" value="fund"'+(ts.acct==='fund'?' checked':'')+'><span>ふつうの口座</span></label></div></fieldset>'
+    +'<p class="dnote">NISAで今年使える残り：'+yen(nisaRoom())+'。足りない分は、ふつうの口座で買います。</p>'
+    +'<p class="err" id="tsErr" aria-live="polite"></p>'
+    +'<div class="t-btns"><button type="button" class="btn btn-solid" data-act="tsSave">保存する</button><button type="button" class="btn btn-outline" data-act="close">閉じる</button></div></div>';
+}
+function openTs(){
+  if(spinning)return;
+  ticket=null;rp=null;clearSlots();
+  var slot=$('#slot-fund');slot.innerHTML=tsHtml();showSlot(slot);
+}
+function saveTs(){
+  var v=parseInt(($('#tsAmt').value||'0').normalize('NFKC').replace(/[^0-9]/g,''),10)||0,d=parseInt($('#tsDay').value,10)||1,a=$('input[name="tsAcct"]:checked'),now=new Date();
+  if(v>100000){$('#tsErr').textContent='1か月 ¥100,000 までにしてください';return;}
+  state.tsumi={amt:v,day:d,acct:a&&a.value==='fund'?'fund':'nisa',last:tsKey(d,now)};
+  clearSlots();commit();
+  toast(v?'つみたてを設定しました：毎月'+d+'日に '+yen(v):'つみたてを止めました');
+}
+/* ---------- hs: balance / performance / ribo ---------- */
+function balHtml(){
+  var items=[['財布',state.wallet,'var(--muted)'],['銀行',state.bank,'var(--bank)']];
+  KEYS.forEach(function(k){items.push([CO[k].name,state.bal[k],'var(--'+k+')']);});
+  items.push(['投資信託',state.bal.fund+state.bal.nisa,'var(--fund)']);
+  var tot=0;items.forEach(function(x){tot+=x[1];});
+  var h='<h2 class="sec-title" id="h-bal" style="margin-bottom:10px">持ち方のバランス</h2>';
+  if(tot<=0)return h+'<p class="empty">お金が入ると、ここに割合が出ます。</p>';
+  var r=44,C=2*Math.PI*r,acc=0,arcs='',leg='';
+  items.forEach(function(x){
+    if(x[1]<=0)return;
+    var len=x[1]/tot*C;
+    arcs+='<circle r="'+r+'" fill="none" stroke="'+x[2]+'" stroke-width="20" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'" transform="rotate(-90)"/>';
+    acc+=len;
+    leg+='<div><i style="background:'+x[2]+'"></i><span>'+x[0]+'<small>'+(x[1]/tot*100).toFixed(0)+'%・'+yen(x[1])+'</small></span></div>';
+  });
+  var inv=invested(),msg='';
+  if(inv>0){
+    var top=null;KEYS.forEach(function(k){if(!top||state.bal[k]>state.bal[top])top=k;});
+    if(state.bal[top]/inv>=0.6)msg='<p class="warn">投資の'+Math.round(state.bal[top]/inv*100)+'%が「'+CO[top].name+'」に集中しています。何社かに分けたり投資信託を使ったりすると、値動きがおだやかになります。</p>';
+  }
+  if(!msg&&(state.wallet+state.bank)/tot>=0.9)msg='<p class="note2">ほとんどが財布と銀行です。減らない代わりに、ほとんど増えません。</p>';
+  if(!msg&&inv>0)msg='<p class="note2">1つにかたよらず、分けて持てています。</p>';
+  return h+'<div class="donut"><svg viewBox="-60 -60 120 120" role="img" aria-label="持ち方の割合の円グラフ">'+arcs+'<text text-anchor="middle" y="-2" font-size="11" fill="var(--muted)">合計</text><text text-anchor="middle" y="14" font-size="14" font-weight="800" fill="var(--ink)">'+yen(tot)+'</text></svg><div class="dleg">'+leg+'</div></div>'+msg;
+}
+function perfHtml(){
+  var h='<h2 class="sec-title" id="h-perf" style="margin-bottom:6px">会社ごとの成績</h2><p class="muted" style="font-size:15px;margin-bottom:6px">毎月のルーレットの結果（緑がプラス、赤がマイナス）。直近12か月。</p>';
+  var data={},any=false;KEYS.concat(['fund']).forEach(function(k){data[k]={};});
+  state.log.forEach(function(e){
+    if(e.k==='spin'&&data[e.co]&&e.m&&data[e.co][e.m]==null){data[e.co][e.m]=e.p;any=true;}
+    if(e.k==='fund'&&e.m&&data.fund[e.m]==null){data.fund[e.m]=e.p;any=true;}
+  });
+  if(!any)return h+'<p class="empty">月末ルーレットを回すと、ここに会社ごとの成績がたまります。</p>';
+  var end=dueKey(new Date()),ms=[],k=end;
+  for(var i=0;i<12;i++){ms.unshift(k);var y=+k.slice(0,4),m=+k.slice(5,7)-1;if(m<1){m=12;y--;}k=y+'-'+pad2(m);}
+  var mx=10;Object.keys(data).forEach(function(c){ms.forEach(function(m){var v=data[c][m];if(v!=null)mx=Math.max(mx,Math.abs(v));});});
+  var rows='';
+  KEYS.concat(['fund']).forEach(function(c){
+    var bars='',sum=0,n=0,w=20,gap=6;
+    ms.forEach(function(m,i){
+      var v=data[c][m],x=i*(w+gap);
+      if(v==null){bars+='<circle cx="'+(x+w/2)+'" cy="28" r="2" fill="var(--line)"/>';return;}
+      sum+=v;n++;
+      var hh=Math.max(2,Math.abs(v)/mx*26);
+      bars+='<rect x="'+x+'" y="'+(v>=0?28-hh:28).toFixed(1)+'" width="'+w+'" height="'+hh.toFixed(1)+'" rx="2" fill="var('+(v>=0?'--up':'--down')+')"><title>'+monthNum(m)+'月 '+pctS(v)+'</title></rect>';
+    });
+    rows+='<div class="prow '+(c==='fund'?'fund':c)+'"><div><b>'+(c==='fund'?'投資信託':CO[c].name)+'</b><span>'+(n?'平均 '+(sum/n>=0?'+':'−')+Math.abs(sum/n).toFixed(1)+'%・'+n+'回':'まだなし')+'</span></div>'
+      +'<svg viewBox="0 0 '+(12*26-6)+' 56" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="'+(12*26-6)+'" y1="28" y2="28" stroke="var(--line)"/>'+bars+'</svg></div>';
+  });
+  return h+rows+'<div class="paxis"><span>'+ms[0].slice(2,4)+'年'+monthNum(ms[0])+'月</span><span>'+ms[11].slice(2,4)+'年'+monthNum(ms[11])+'月</span></div>';
+}
+var riboP=100000,riboM=5000,RIBO=15;
+function riboCalc(P,M){
+  var b=P,mi=RIBO/100/12,tot=0,months=0,intr=0;
+  if(M<=Math.floor(b*mi))return {never:true,first:Math.floor(b*mi)};
+  while(b>0&&months<600){var it=Math.floor(b*mi);intr+=it;b+=it;var pay=Math.min(M,b);b-=pay;tot+=pay;months++;}
+  return {months:months,tot:tot,intr:intr};
+}
+function riboOut(){
+  var r=riboCalc(riboP,riboM);
+  if(r.never)return '<div class="rbout"><span class="big3 down">いつまでも終わりません</span><span>毎月の支払い '+yen(riboM)+' が、毎月かかる手数料（約 '+yen(r.first)+'）以下なので、残りが減りません。</span></div>';
+  var y=Math.floor(r.months/12),m=r.months%12;
+  return '<div class="rbout"><span>払い終わるまで <b>'+(y?y+'年':'')+(m?m+'か月':'')+'</b>（'+r.months+'回）</span><span>払う合計 <b class="big3">'+yen(r.tot)+'</b></span><span>そのうち手数料 <b class="down">'+yen(r.intr)+'</b>（一度に払えば '+yen(riboP)+' で済む）</span></div>';
+}
+function riboHtml(){
+  return '<h2 class="sec-title" id="h-ribo" style="margin-bottom:6px">後払いの落とし穴</h2>'
+    +'<p style="font-size:15px">18歳になると、自分でクレジットカードを作れるようになります。「リボ払い」は、買った金額に関係なく毎月決まった額だけ払う払い方です。毎月の支払いは楽に見えますが、残っている金額に手数料（多くのカードで年15%ほど）がかかり続けます。</p>'
+    +'<div class="rbgrid" style="margin-top:10px"><div class="fld"><label for="rbP">買い物の金額</label><input id="rbP" type="text" inputmode="numeric" autocomplete="off" value="'+riboP+'"></div>'
+    +'<div class="fld"><label for="rbM">毎月払う金額</label><input id="rbM" type="text" inputmode="numeric" autocomplete="off" value="'+riboM+'"></div></div>'
+    +'<p class="muted" style="font-size:15px;margin:6px 0">手数料は年'+RIBO+'%で計算しています。</p>'
+    +'<div id="rbOut">'+riboOut()+'</div>';
+}
+function holdHtml(k){
+  var h=state.hold[k]||0,bp=holdBonus(h),nxt=h<3?3:(h<6?6:(h<12?12:0)),pips='',base=h<3?0:(h<6?3:(h<12?6:12)),span=nxt?nxt-base:1;
+  for(var i=0;i<Math.min(span,6);i++){var fill=nxt?Math.floor((h-base)*Math.min(span,6)/span):6;pips+='<i'+(i<fill?' class="on"':'')+'></i>';}
+  var tx=nxt?'あと'+(nxt-h)+'回で +'+holdBonus(nxt)+'%':'最大ボーナス中！';
+  return '<div class="hold"><span>ずっと持っている '+h+'回'+(bp?'（+'+bp+'%中）':'')+'</span><span class="hp" aria-hidden="true">'+pips+'</span><span class="hb">'+tx+'</span></div>';
+}
+function cardHtml(k,d){
+  var c=CO[k],bal=state.bal[k],l=state.last[k],due=d.due[k];
+  var pips='';for(var i=1;i<=5;i++)pips+='<span class="pip'+(i<=c.risk?' on':'')+'"></span>';
+  var last=l?t('前回のルーレット：','前回のルーレット：')+monthNum(l.m)+'月分 '+pctS(l.p)+(l.sp?t('（★特殊マス）','（★特別マス）'):''):t('まだルーレットをまわしていません','まだルーレットを回していません');
+  return '<div class="co-head"><span class="badge" aria-hidden="true">'+coIco(k)+'</span><div><h3 id="n-'+k+'">'+c.name+'</h3><p class="tag">'+c.tag+'</p></div></div>'
+    +'<div class="risk"><span>'+t('ハラハラ度','リスク')+help('risk')+'</span><span class="pips" role="img" aria-label="5段階の'+c.risk+'">'+pips+'</span></div>'
+    +'<div class="bal"><span class="k">'+t('入れているお金','今の価値')+'</span><span class="v">'+yen(bal)+'</span>'+plHtml(k)+'<span class="last">'+last+'</span></div>'
+    +divHtml(k)
+    +freshNote(k,d.now)
+    +dlineHtml(d.now)
+    +'<div class="co-btns">'
+    +'<button type="button" class="btn btn-solid" data-act="open" data-mode="buy" data-co="'+k+'">'+t('入れる','買う')+'</button>'
+    +'<button type="button" class="btn btn-outline" data-act="open" data-mode="sell" data-co="'+k+'"'+(bal>0?'':' disabled')+'>'+t('戻す','売る')+'</button>'
+    +(due&&eligible(k,dueKey(d.now))>0
+      ?'<button type="button" class="btn btn-gold wide" data-act="open" data-mode="roulette" data-co="'+k+'">'+t('ルーレットをまわす！','ルーレットを回す')+'（'+monthNum(dueKey(d.now))+'月分・'+graceEnd(d.now)+'まで）</button>'
+      :'<button type="button" class="btn btn-outline wide" data-act="open" data-mode="roulette" data-co="'+k+'">'+t('ルーレットを見る・練習する','ルーレットを見る・練習する')+'</button>')
+    +'</div>';
+}
+function logHtml(){
+  var h='<h2 class="sec-title" id="h-log" style="margin-bottom:6px">'+t('おこづかい帳','お金の記録')+'</h2>';
+  if(!state.log.length)return h+'<p class="empty">まだ記録がありません。最初のおこづかいを入れてみよう。</p>';
+  h+='<div class="log">';
+  state.log.slice(0,30).forEach(function(e){
+    var d=new Date(e.t);
+    var ts=(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    var tx,am;
+    if(e.k==='in'){tx=t('おこづかいをもらった','おこづかい')+(e.text==='auto'?'（自動）':'');am='<span class="up">+'+yen(e.amt)+'</span>';}
+    else if(e.k==='out'){tx=t('使った','使った');am='<span class="down">−'+yen(e.amt)+'</span>';}
+    else if(e.k==='buy'){tx=CO[e.co].name+t('に入れた',' を買った')+(e.f?'（手数料 '+yen(e.f)+'）':'');am=yen(e.amt);}
+    else if(e.k==='sell'){tx=CO[e.co].name+t('から戻した',' を売った')+(e.f||e.x?'（'+(e.f?'手数料 '+yen(e.f):'')+(e.f&&e.x?'・':'')+(e.x?'税 '+yen(e.x):'')+'）':'');am=yen(e.amt);}
+    else if(e.k==='dep'){tx=t('じいじ銀行に預けた','銀行に預けた');am=yen(e.amt);}
+    else if(e.k==='wd'){tx=t('じいじ銀行から引き出した','銀行から引き出した');am=yen(e.amt);}
+    else if(e.k==='div'){tx=CO[e.co].name+'の配当金'+(e.m?'（'+monthNum(e.m)+'月分）':'')+(e.x?'（税 '+yen(e.x)+' を引いた後）':'')+' → 銀行';am='<span class="up">+'+yen(e.amt)+'</span>';}
+    else if(e.k==='fund'){tx=CO[e.co].name+' '+(e.m?monthNum(e.m)+'月 ':'')+pctS(e.p);am=e.amt>0?'<span class="up">+'+yen(e.amt)+'</span>':(e.amt<0?'<span class="down">−'+absYen(e.amt)+'</span>':'±¥0');}
+    else if(e.k==='in'&&e.text==='auto'){}
+    else if(e.k==='int'){tx=t('じいじ銀行の利息','銀行の利息')+(e.m?'（'+monthNum(e.m)+'月分）':'')+(e.x?'（税 '+yen(e.x)+' を引いた後）':'');am='<span class="up">+'+yen(e.amt)+'</span>';}
+    else{
+      tx=e.k==='ev'?(e.e==='xmas'?'クリスマス':'お誕生日')+'スペシャルルーレット '+pctS(e.p)+'：'+esc(e.text)
+        :CO[e.co].name+' '+(e.m?monthNum(e.m)+'月分':'')+'ルーレット '+pctS(e.p)+'：'+esc(e.text);
+      am=e.amt>0?'<span class="up">+'+yen(e.amt)+'</span>':(e.amt<0?'<span class="down">−'+absYen(e.amt)+'</span>':'±¥0');
+    }
+    h+='<div class="lrow"><span class="tx">'+tx+'</span><span class="am">'+am+'</span><span class="tm">'+ts+'</span></div>';
+  });
+  return h+'</div>';
+}
+function oddsHtml(){
+  var h='';
+  activeKeys().forEach(function(k){
+    var sum=0,parts=WHEEL[k].map(function(s){sum+=s.p;return (s.s?'★':'')+pctS(s.p);});
+    h+='<li>'+CO[k].name+'：'+parts.join('、')+'（平均 '+(sum/WHEEL[k].length>=0?'+':'−')+Math.abs(sum/WHEEL[k].length).toFixed(1)+'%／月）</li>';
+  });
+  h+='<li>手数料：会社に入れる・戻すたびに '+state.cfg.fee+'%（1円未満は切り上げ）</li>';
+  h+='<li>じいじ銀行：毎月 +'+state.cfg.rate+'%（しめきりまでに預けた分に、月末に自動。1円未満は切り捨て）</li>';
+  h+='<li>しめきり：月末の2日前。それより後に入れたお金は、次の月のルーレット・利息から対象</li>';
+  h+='<li>パパママ新聞：毎月'+NEWS_DAY+'日に会社ごとに1つ（よい・わるいは半々）。その月のルーレットで、よい知らせならプラスのマス、わるい知らせならマイナスのマスに2倍止まりやすくなります'+(state.cfg.news?'':'（いまはオフ）')+'</li>';
+  h+='<li>配当金：'+Object.keys(DIVR).filter(function(k){return activeKeys().indexOf(k)>=0;}).map(function(k){return CO[k].name+' 毎月 +'+DIVR[k]+'%';}).join('、')+'（しめきりまでに入れていた分に、月末に自動。じいじ銀行に入る。1円未満は切り捨て）</li>';
+  if(showFund())h+='<li>パパママ・インデックス：毎月末、3社のルーレットを自動で1回ずつ引き、その平均で値動き。手数料なし</li>';
+  if(HS())h+='<li>税金：売ったときのもうけ・配当金・利息に'+TAX+'%（本物は20.315%）。NISA口座は税金なし。こどもNISAで使える金額：年'+yen(NISA_Y)+'・生涯'+yen(NISA_ALL)+'（本物の100分の1）</li>';
+  h+='<li>月末ルーレットは、月末の日から次の月の7日までにまわさないとお休み</li>';
+  h+='<li>お誕生日スペシャル：'+evw('bday').map(function(s){return pctS(s.p);}).join('、')+'（当日と次の日のうち1回）</li>';
+  h+='<li>クリスマススペシャル：'+evw('xmas').map(function(s){return pctS(s.p);}).join('、')+'（12/24・25のうち1回）</li>';
+  return h;
+}
+function rulesHtml(){
+  if(HS())return ['お金の流れは「財布 → 銀行 → 投資（会社の株・投資信託）」。投資に使えるのは銀行に預けたお金だけで、売ったお金も銀行に戻ります。',
+    'おこづかいの追加と、使った分の記録は、保護者が管理画面で行います。',
+    '3つの会社の株は、毎月末の「月末ルーレット」で値段が上がったり下がったりします。月末から翌月7日までに回してください。過ぎるとその月は変化なしです。',
+    '締め切り（月末の2日前）までに持っていた分だけが、その月のルーレット・配当金・利息の対象です。',
+    '手数料：会社の株は、買うときと売るときに'+state.cfg.fee+'%かかります。投資信託は手数料なし。',
+    '税金：もうけに'+TAX+'%の税金がかかります（本物は20.315%）。売ったときのもうけは「売った金額 − 手数料 − 買ったときの金額」。配当金と利息は、税金が先に引かれてから入ります。',
+    'NISA：もうけに税金がかからない特別な口座です。18歳未満が使えるのは「こどもNISA」で、買えるのは投資信託だけ。使える金額は1年で'+yen(NISA_Y)+'、合計で'+yen(NISA_ALL)+'まで（本物の100分の1）。',
+    '投資信託「パパママ・インデックス」は、3社にまとめて少しずつ投資できる商品です。毎月末に3社の結果の平均で自動的に値段が変わるので、1社だけに投資するより動きがおだやかです。',
+    '配当金（会社がもうけの一部を、株を持っている人に配るお金）：パパ株式会社 月1%、ばあば株式会社 月0.5%。税金を引いて銀行に入ります。',
+    'パパママ経済新聞（毎月15日）：良いニュースの会社はプラス、悪いニュースの会社はマイナスが2倍出やすくなります。',
+    'ルーレットの練習は何度でもできます（お金は変わりません）。',
+    '本番のルーレット・利息・配当金・つみたて・おこづかいの自動追加は、インターネットにつながっていて、端末の時刻が正しいときだけ動きます。'].map(function(x){return '<li>'+x+'</li>';}).join('');
+  return ['お金の流れは「おこづかい → おさいふ → じいじ銀行 → 会社」。会社に投資できるのは、じいじ銀行に預けたお金だけです。',
+    '会社から「戻す」と、お金はじいじ銀行に戻ります。おさいふで使うときは、銀行から「引き出す」をしよう。',
+    'おこづかいを入れるのと、使った分を引くのは、パパ・ママが管理画面からします。',
+    state.cfg.fee?'会社に入れる・戻すときは、手数料が'+state.cfg.fee+'%かかります（例：¥1,000なら¥'+feeOf(1000)+'）。何度も出し入れすると、そのぶん減ります。':'いまは手数料なしで、会社に入れたり戻したりできます。',
+    'じいじ銀行に預けたお金は、ぜったいに減りません。月末に利息（毎月+'+state.cfg.rate+'%）が自動でつきます。出し入れの手数料はかかりません。',
+    'お金が増えたり減ったりするのは、月末のルーレットだけ。会社ごとに月1回まわせます。',
+    '月末の日から1週間（次の月の7日まで）まわせます。それを過ぎると、その月のルーレットはお休み（お金は変わりません）。',
+    'ルーレットの対象は、月末の2日前（しめきり）までに会社に入れたお金です。しめきりのあとに入れたお金は、次の月のルーレットから対象になります。本物の株の「権利付最終日」と同じ考え方です。',
+    '★は特殊マス。金色は大きくプラス、紫は大きくマイナスのイベントが起きます。',
+    '「練習で回す」は、いつでも何回でもOK。お金は変わりません。',
+    '本番のルーレットや利息は、インターネットにつながっていて、スマホの時計が正しいときだけ動きます。',
+    'パパ株式会社は自動車メーカー。大きくて歴史のある会社なので、増減は小さめでコツコツ。ママ株式会社は化粧品メーカー。流行で売れ行きが大きく変わるので、増減が大きいハイリスク・ハイリターンです。',
+    '両方に分けて入れると、ハラハラが少し減ります。',
+    'パパ株式会社は、毎月の月末に「配当金」を出します（しめきりまでに入れていたお金の1%）。配当金はじいじ銀行に入ります。ママ株式会社は、もうけを新しい化粧品づくりに使うので、配当金はありません。',
+    '毎月15日に「パパママ新聞」がとどきます。よい知らせの会社は月末にプラスになりやすく、わるい知らせの会社はマイナスになりやすくなります。でも、はずれることもあります。',
+    'いろいろなことをすると「バッジ」がもらえます。ぜんぶ集めてみよう！',
+    'お誕生日（当日と次の日）とクリスマス（12/24・25）は、必ず増えるスペシャルルーレットを1回まわせます。'].map(function(x){return '<li>'+x+'</li>';}).join('');
+}
+var cardsSig='';
+function renderCards(){
+  var keys=activeKeys(),sig=keys.join(',');
+  if(sig!==cardsSig){
+    cardsSig=sig;
+    if(ticket&&KEYS.indexOf(ticket.co)>=0){ticket=null;}
+    if(rp&&rp.co){rp=null;}
+    $('#cos').innerHTML=keys.map(function(k){return '<div class="coWrap"><article class="co '+k+'" id="co-'+k+'" aria-labelledby="n-'+k+'"></article><div class="slot" id="slot-'+k+'"></div></div>';}).join('');
+  }
+  keys.forEach(function(k){$('#co-'+k).innerHTML=cardHtml(k,cur);});
+  var sf=showFund();$('#fundSec').hidden=!sf;if(sf)$('#co-fund').innerHTML=fundHtml(cur);
+}
+var schemePref=null;try{schemePref=localStorage.getItem('okz-scheme');}catch(e){}
+function isDark(){var r=document.documentElement,dt=r.getAttribute('data-theme');if(dt==='dark')return true;if(dt==='light')return false;return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+function applyScheme(){
+  var r=document.documentElement;
+  if(schemePref==='dark'||schemePref==='light'){if(r.getAttribute('data-theme')!==schemePref)r.setAttribute('data-theme',schemePref);}
+  var b=$('#schemeBtn');if(b){var d=isDark();b.innerHTML=d?SUN:MOON;b.setAttribute('aria-label',d?'明るい表示にする':'暗い表示にする');}
+}
+function toggleScheme(){schemePref=isDark()?'light':'dark';try{localStorage.setItem('okz-scheme',schemePref);}catch(e){}applyScheme();drawChart();toast(schemePref==='dark'?'暗い表示にしました':'明るい表示にしました');}
+try{new MutationObserver(function(){if(schemePref&&document.documentElement.getAttribute('data-theme')!==schemePref)applyScheme();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}
+try{if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyScheme);}catch(e){}
+var curTab='home',introOpen=false,introStep=0,chartView='asset';
+function setTab(tb,noScroll){
+  if(spinning)return;
+  if(tb!==curTab){closeSlots();}
+  curTab=tb;$('.app').setAttribute('data-tab',tb);
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){if(b.dataset.t===tb)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(!noScroll)window.scrollTo(0,0);
+  if(tb==='graph')drawChart();
+}
+var INTRO={
+  kid:[
+    ['銀行に預けよう','パパ・ママからもらったおこづかいは、まず「おさいふ」に入ります。投資するには、「投資」タブの「じいじ銀行」に預けよう。銀行のお金はぜったいに減りません。','bank'],
+    ['会社にお金を入れよう','銀行のお金で、パパ株式会社やママ株式会社に投資できます。入れるときと戻すときに、少しだけ手数料がかかります。','co'],
+    ['月末にルーレット！','月末になったら、会社ごとにルーレットを回そう。増えるか減るかはお楽しみ。月末の2日前（しめきり）までに入れていたお金が対象です。','wheel']],
+  hs:[
+    ['銀行に預ける','おこづかいは「財布」に入ります。投資に使えるのは銀行に預けたお金だけです。銀行のお金は減らず、毎月少し利息がつきます。','bank'],
+    ['株と投資信託を買う','銀行のお金で3つの会社の株や、まとめて投資できる投資信託を買えます。NISA（税金がかからない口座）は「つみたて設定」で毎月自動で買います。','co'],
+    ['月末にルーレット','毎月末に会社ごとのルーレットで値段が動きます。もうけが出て売ると税金がかかります。締め切り（月末の2日前）までに持っていた分が対象です。','wheel']]
+};
+function introPic(k){
+  if(k==='bank')return '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--bank-soft)"/><path d="M60 26 26 44h68z" fill="var(--bank)"/><rect x="30" y="48" width="60" height="6" fill="var(--bank)"/><rect x="36" y="56" width="8" height="28" fill="var(--bank)"/><rect x="56" y="56" width="8" height="28" fill="var(--bank)"/><rect x="76" y="56" width="8" height="28" fill="var(--bank)"/><rect x="28" y="86" width="64" height="8" rx="2" fill="var(--bank)"/></svg>';
+  if(k==='co')return '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--papa-soft)"/><rect x="28" y="62" width="16" height="26" rx="3" fill="var(--papa)"/><rect x="52" y="48" width="16" height="40" rx="3" fill="var(--mama)"/><rect x="76" y="34" width="16" height="54" rx="3" fill="var(--food)"/><path d="M26 44l20-10 18 8 26-14" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var o='';for(var i=0;i<8;i++){var a0=i*45*Math.PI/180,a1=(i+1)*45*Math.PI/180;o+='<path d="M60 60L'+(60+40*Math.sin(a0)).toFixed(1)+' '+(60-40*Math.cos(a0)).toFixed(1)+'A40 40 0 0 1 '+(60+40*Math.sin(a1)).toFixed(1)+' '+(60-40*Math.cos(a1)).toFixed(1)+'Z" fill="'+(i%2?'var(--w-neg)':'var(--w-pos)')+'" stroke="var(--surface)" stroke-width="2"/>';}
+  return '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--bg)"/>'+o+'<circle cx="60" cy="60" r="7" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><path d="M52 10h16l-8 14z" fill="var(--ink)"/></svg>';
+}
+function renderIntro(){
+  var L=INTRO[HS()?'hs':'kid'],c=L[introStep],dots='';
+  for(var i=0;i<L.length;i++)dots+='<i'+(i===introStep?' class="on"':'')+'></i>';
+  $('#intro').innerHTML='<div class="popc introc"><span class="step">ステップ '+(introStep+1)+' / '+L.length+'</span>'+introPic(c[2])+'<h2 id="intro-t">'+c[0]+'</h2><p>'+c[1]+'</p><div class="idots" aria-hidden="true">'+dots+'</div>'
+    +'<div class="ibtns"><button type="button" class="btn btn-line2" data-act="introBack"'+(introStep?'':' disabled')+'>もどる</button><button type="button" class="btn btn-gold" data-act="introNext">'+(introStep<L.length-1?'つぎへ':'はじめる')+'</button></div></div>';
+  var b=$('#intro [data-act="introNext"]');if(b)b.focus({preventScroll:true});
+}
+function openIntro(){if(spinning||adm.open)return;introOpen=true;introStep=0;$('#intro').hidden=false;renderIntro();}
+function closeIntro(){
+  introOpen=false;$('#intro').hidden=true;$('#intro').innerHTML='';
+  if(!state.cnt.intro){state.cnt.intro=1;state.updatedAt=Date.now();saveLocal();pushRemote();}
+  setTimeout(nextPop,300);
+}
+function segHtml(){
+  var v=[['asset','資産の変化'],['bal','持ち方のバランス'],['perf','会社ごとの成績']];
+  return '<div class="seg" role="group" aria-label="グラフの切りかえ">'+v.map(function(x){return '<button type="button" data-act="cview" data-v="'+x[0]+'" aria-pressed="'+(chartView===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+}
+function renderChart(){
+  if(!HS())chartView='asset';
+  var body=chartView==='bal'?balHtml():chartView==='perf'?perfHtml():chartShell();
+  $('#chartSec').innerHTML=(HS()?segHtml():'')+body;
+  if(chartView==='asset')drawChart();
+}
+function render(){
+  if(ensureNews(new Date())){state.updatedAt=Date.now();saveLocal();pushRemote();}
+  cur=derive();
+  var wd=['日','月','火','水','木','金','土'],n=cur.now;
+  $('#dateLine').textContent=(n.getMonth()+1)+'月'+n.getDate()+'日（'+wd[n.getDay()]+'）';
+  applyTheme(cur);
+  $('#hero').innerHTML=heroHtml(cur);
+  document.documentElement.setAttribute('data-look',PIX()?'pixel':'plain');
+  if(state.child.sex==='girl'||state.child.sex==='boy')document.documentElement.setAttribute('data-sex',state.child.sex);else document.documentElement.removeAttribute('data-sex');
+  applyScheme();
+  document.documentElement.setAttribute('data-fs',state.cfg.fs==='lg'?'lg':'md');
+  $('#mascBox').innerHTML=mascHtml(cur);
+  $('#evBox').innerHTML=evHtml(cur);
+  $('#newsBox').innerHTML=newsHtml(cur);
+  $('#repBox').innerHTML=repBanner(cur.now);
+  document.documentElement.setAttribute('data-mode',HS()?'hs':'kid');
+  renderCards();
+  $('#co-bank').innerHTML=bankHtml(cur);
+  $('#h-bank').textContent=t('銀行に預ける','銀行に預ける');
+  $('#h-co').textContent=HS()?'会社の株（3社）':(activeKeys().length>2?'どの会社に投資する？':'どっちの会社に投資する？');
+  $('#coSub').innerHTML=t('じいじ銀行のお金で投資します。戻したお金は銀行に戻ります。','銀行のお金で買い、売ったお金は銀行に戻ります。売ってもうけが出たら'+TAX+'%の税金がかかります。')+help(HS()?'tax':'fee');
+  $('#rulesSum').textContent=t('あそびかた','ルール');
+  $('#rules').innerHTML=rulesHtml();
+  renderChart();
+  $('#riboSec').hidden=!HS();
+  if(HS()&&!$('#riboSec').innerHTML)$('#riboSec').innerHTML=riboHtml();
+  $('#badgeSec').innerHTML=badgeHtml();
+  $('#logSec').innerHTML=logHtml();
+  $('#oddsList').innerHTML=oddsHtml();
+  setSaveMode(saveMode);
+}
+
+/* ---------- chart ---------- */
+function chartData(){
+  var h=state.hist.slice(),m=monthKey(new Date()),a=totalAssets(),l=h[h.length-1];
+  if(l&&l.m===m)h[h.length-1]={m:m,a:a,n:state.net};else if(state.log.length)h.push({m:m,a:a,n:state.net});
+  return h.slice(-24);
+}
+function chartShell(){
+  var h=chartData(),tt0='<h2 class="sec-title" id="h-chart">'+t('資産のうつりかわり','資産の変化')+'</h2>';
+  if(!h.length)return tt0+'<p class="empty">'+t('おこづかいを入れると、ここにグラフが出ます。','おこづかいが入るとグラフが出ます。')+'</p>';
+  var l=h[h.length-1],diff=l.a-l.n;
+  return tt0+'<p class="csum">'+t('いまの資産 ','資産の合計 ')+'<b>'+yen(l.a)+'</b>。'+t('もらったお金（元手）より ','もらったおこづかいの合計より ')+'<b class="'+cls(diff)+'">'+arrow(diff)+' '+absYen(diff)+'</b></p>'
+    +'<div class="fig" id="fig" role="img" aria-label="月ごとの資産のグラフ"><svg id="chartSvg"></svg></div>'
+    +'<div class="leg"><span><i></i>'+t('資産','資産')+'</span><span><i class="d"></i>'+t('もらったお金（元手）','もらったおこづかい')+'</span></div>'
+    +(h.length<2?'<p class="muted" style="font-size:15px;margin-top:6px">月がかわるたびに、線がのびていきます。</p>':'')
+    +'<button type="button" class="btn btn-line2 bmore" data-act="rep">'+t('年間レポート（株主総会）を見る','1年のふりかえりを見る')+'</button>';
+}
+function niceMax(v){if(v<=0)return 100;var e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=1.5?1.5:f<=2?2:f<=3?3:f<=4?4:f<=5?5:f<=6?6:f<=8?8:10)*e;}
+function drawChart(){
+  var svg=$('#chartSvg');if(!svg)return;
+  var W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  var h=chartData(),pl=52,pr=16,pt=16,pb=28,iw=W-pl-pr,ih=H-pt-pb;
+  var mx=niceMax(Math.max.apply(null,h.map(function(d){return Math.max(d.a,d.n,1);}))*1.1);
+  function X(i){return h.length<2?pl+iw/2:pl+iw*i/(h.length-1);}
+  function Y(v){return pt+ih*(1-Math.max(0,v)/mx);}
+  var o='',k;
+  for(k=0;k<=4;k++){var v=mx*k/4,y=Y(v).toFixed(1);o+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';if(k%2===0)o+='<text x="'+(pl-8)+'" y="'+y+'" dy=".35em" text-anchor="end" font-size="12" fill="var(--muted)">'+(v>=10000?nf.format(v/10000)+'万':nf.format(v))+'</text>';}
+  var step=Math.ceil(h.length/(W<420?4:8));
+  h.forEach(function(d,i){if((h.length-1-i)%step===0){var mo=monthNum(d.m);o+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+(mo===1||i===0?d.m.slice(2,4)+'年':'')+mo+'月</text>';}});
+  var pa=h.map(function(d,i){return X(i).toFixed(1)+','+Y(d.a).toFixed(1);}),pn=h.map(function(d,i){return X(i).toFixed(1)+','+Y(d.n).toFixed(1);});
+  if(h.length>1){
+    o+='<path d="M'+pl+','+Y(0)+'L'+pa.join('L')+'L'+X(h.length-1).toFixed(1)+','+Y(0)+'Z" fill="var(--papa-soft)" opacity=".8"/>';
+    o+='<polyline points="'+pn.join(' ')+'" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="6 5"/>';
+    o+='<polyline points="'+pa.join(' ')+'" fill="none" stroke="var(--papa)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  h.forEach(function(d,i){o+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(d.a).toFixed(1)+'" r="'+(i===h.length-1?6:3.5)+'" fill="var(--papa)" stroke="var(--surface)" stroke-width="2"/>';});
+  var lx=X(h.length-1),ly=Y(h[h.length-1].a)-14,anc=lx>W-70?'end':(h.length<2?'middle':'end');
+  o+='<text x="'+lx.toFixed(1)+'" y="'+Math.max(12,ly).toFixed(1)+'" text-anchor="'+anc+'" font-size="14" font-weight="800" fill="var(--ink)">'+yen(h[h.length-1].a)+'</text>';
+  svg.innerHTML=o;
+}
+var chartRO=null;
+function watchChart(){if(chartRO||!window.ResizeObserver)return;chartRO=new ResizeObserver(function(){drawChart();});chartRO.observe($('#chartSec'));}
+
+/* ---------- year report ---------- */
+function repYears(){var ys={};state.log.forEach(function(e){if(e.t)ys[new Date(e.t).getFullYear()]=1;});ys[new Date().getFullYear()]=1;return Object.keys(ys).map(Number).sort(function(a,b){return b-a;}).slice(0,3);}
+function repYearDefault(){var n=new Date();return n.getMonth()===0&&n.getDate()<=7?n.getFullYear()-1:n.getFullYear();}
+var repY=null;
+function repHtml(Y){
+  var L=state.log.filter(function(e){return e.t&&new Date(e.t).getFullYear()===Y;});
+  var r={in:0,out:0,fee:0,tax:0,fund:0,int:0,div:0,roul:0,ev:0,spins:0,win:0,lose:0,best:null,worst:null};
+  L.forEach(function(e){
+    if(e.k==='in')r.in+=e.amt;else if(e.k==='out')r.out+=e.amt;else if(e.k==='int')r.int+=e.amt;else if(e.k==='div')r.div+=e.amt;else if(e.k==='ev')r.ev+=e.amt;
+    if(e.f)r.fee+=e.f;
+    if(e.x)r.tax+=e.x;
+    if(e.k==='fund')r.fund+=e.amt;
+    if(e.k==='spin'){r.spins++;r.roul+=e.amt;if(e.amt>0)r.win++;else if(e.amt<0)r.lose++;if(!r.best||e.amt>r.best.amt)r.best=e;if(!r.worst||e.amt<r.worst.amt)r.worst=e;}
+  });
+  var hy=state.hist.filter(function(h){return h.m.slice(0,4)===String(Y);}),prev=state.hist.filter(function(h){return h.m===(Y-1)+'-12';})[0];
+  var cy=new Date().getFullYear(),start=prev?prev.a:0,end=Y===cy?totalAssets():(hy.length?hy[hy.length-1].a:start);
+  var gain=end-start-(r.in-r.out);
+  var bad=ACH.filter(function(x){return state.ach[x[0]]&&new Date(state.ach[x[0]]).getFullYear()===Y;});
+  function cell(k,v,c){return '<div><span class="k">'+k+'</span><span class="v'+(c?' '+c:'')+'">'+v+'</span></div>';}
+  function sgn(n){return (n>0?'+':n<0?'−':'')+absYen(n);}
+  var mx=1;hy.forEach(function(h){mx=Math.max(mx,h.a);});
+  var bars=hy.map(function(h){return '<div class="mbar"><span>'+monthNum(h.m)+'月</span><span><i style="width:'+Math.max(2,h.a/mx*100).toFixed(1)+'%"></i></span><span>'+yen(h.a)+'</span></div>';}).join('');
+  var msg=gain>0?'お金を上手にふやせた1年でした！ 来年もこの調子で。':gain<0?'今年はきびしい1年。でも、ここで学んだことが来年の力になります。':'ふえも減りもしない1年。来年は何をためしてみる？';
+  var ys=repYears();
+  return '<div class="adm-in"><div class="adm-top"><h2 id="rep-t">'+Y+t('年 株主総会','年 1年のふりかえり')+'</h2><button type="button" class="btn btn-line2" data-act="repClose">閉じる</button></div>'
+    +(ys.length>1?'<div class="ytabs">'+ys.map(function(y){return '<button type="button" class="chip" data-act="repYear" data-y="'+y+'"'+(y===Y?' aria-pressed="true" style="border-color:var(--papa)"':'')+'>'+y+'年</button>';}).join('')+'</div>':'')
+    +'<div class="card"><p class="muted" style="font-weight:700">1年間の投資・貯金でふえたお金</p><div class="big2 '+cls(gain)+'">'+sgn(gain)+'</div><p>'+msg+'</p></div>'
+    +'<div class="card"><h3>成績表</h3><div class="rgrid">'
+    +cell(Y===cy?'いまの資産':'年末の資産',yen(end))+cell('年のはじめの資産',yen(start))
+    +cell('もらったおこづかい',yen(r.in))+cell('使ったお金',yen(r.out))
+    +cell('ルーレットのもうけ',sgn(r.roul),cls(r.roul))+cell('スペシャルルーレット',sgn(r.ev),cls(r.ev))
+    +cell('銀行の利息',sgn(r.int),cls(r.int))+cell('配当金',sgn(r.div),cls(r.div))
+    +cell('はらった手数料',r.fee?'−'+yen(r.fee):'¥0',r.fee?'down':'')+cell('ルーレット',r.spins+'回（プラス'+r.win+'・マイナス'+r.lose+'）')
+    +(HS()||r.fund||r.tax?cell('投資信託の損益',sgn(r.fund),cls(r.fund))+cell('はらった税金',r.tax?'−'+yen(r.tax):'¥0',r.tax?'down':''):'')
+    +'</div></div>'
+    +(r.best?'<div class="card"><h3>名場面</h3><p>いちばんの当たり：'+CO[r.best.co].name+' '+(r.best.m?monthNum(r.best.m)+'月分 ':'')+pctS(r.best.p)+'（'+sgn(r.best.amt)+'）</p>'+(r.worst&&r.worst.amt<0?'<p>いちばんのピンチ：'+CO[r.worst.co].name+' '+(r.worst.m?monthNum(r.worst.m)+'月分 ':'')+pctS(r.worst.p)+'（'+sgn(r.worst.amt)+'）</p>':'')+'</div>':'')
+    +(bars?'<div class="card"><h3>月ごとの資産</h3><div class="mbars">'+bars+'</div></div>':'')
+    +'<div class="card"><h3>今年ゲットしたバッジ '+bad.length+'個</h3>'+(bad.length?'<p>'+bad.map(function(x){return x[1];}).join('、')+'</p>':'<p class="muted">まだありません</p>')+'</div>'
+    +'</div>';
+}
+function openRep(y){
+  if(spinning)return;
+  closeSlots();repY=y||repYearDefault();
+  var el=$('#rep');el.innerHTML=repHtml(repY);el.hidden=false;document.body.style.overflow='hidden';
+  burst();
+  state.cnt.report++;state.updatedAt=Date.now();saveLocal();pushRemote();
+  var b=el.querySelector('[data-act="repClose"]');if(b)b.focus({preventScroll:true});
+}
+function closeRep(){var el=$('#rep');el.hidden=true;el.innerHTML='';document.body.style.overflow='';checkAch();}
+function repBanner(now){
+  var m=now.getMonth(),d=now.getDate();
+  if(!(m===11||(m===0&&d<=7))||!state.log.length)return '';
+  var y=repYearDefault();
+  return '<section class="news" aria-labelledby="h-rep"><div class="nhead"><h2 id="h-rep">'+y+t('年の株主総会','年のふりかえり')+'</h2><span>'+t('年間レポート','1年の成績')+'</span></div><p>'+t('1年の成績がまとまりました。どれだけふえたかな？','1年の成績がまとまりました。結果を確認しましょう。')+'</p><button type="button" class="btn btn-gold" data-act="rep">'+t('年間レポートを見る','1年のふりかえりを見る')+'</button></section>';
+}
+
+/* ---------- badges ---------- */
+function stats(){
+  var st={in:0,out:0,spin:0,sell:0,buy:0,spPos:0,spNeg:0,big:0,streak3:0,comeback:0,tax:0},per={};KEYS.forEach(function(k){per[k]=[];});
+  state.log.slice().reverse().forEach(function(e){
+    st[e.k]=(st[e.k]||0)+1;
+    if(e.k==='div')st.divSum=(st.divSum||0)+e.amt;
+    if(e.x)st.tax++;
+    if(e.k==='spin'&&per[e.co]){
+      var sp=WHEEL[e.co].filter(function(w){return w.s&&w.p===e.p;})[0];
+      if(sp){if(sp.p>0)st.spPos++;else st.spNeg++;}
+      if(e.co==='mama'&&e.p===80)st.big++;
+      var a=per[e.co];a.push(e.p);
+      if(a.length>=3&&a.slice(-3).every(function(x){return x>0;}))st.streak3++;
+      if(a.length>=2&&a[a.length-2]<0&&e.p>0)st.comeback++;
+    }
+  });
+  return st;
+}
+var ACH=[
+ ['first_in','はじめてのおこづかい','おさいふにお金を入れた','b',function(c){return c.s.in>=1;}],
+ ['first_buy','はじめての投資','会社にお金を入れた','b',function(c){return c.s.buy>=1;}],
+ ['first_spin','はじめての月末','月末ルーレットを本番でまわした','b',function(c){return c.s.spin>=1;}],
+ ['first_out','おこづかい帳名人','「使った」を記録した','b',function(c){return c.s.out>=1;}],
+ ['papa1k','パパ株主','パパ株式会社に¥1,000以上入れている','b',function(c){return state.bal.papa>=1000;}],
+ ['mama1k','ママ株主','ママ株式会社に¥1,000以上入れている','b',function(c){return state.bal.mama>=1000;}],
+ ['both','分散投資デビュー','パパとママ、両方の会社にお金を入れている','s',function(c){return state.bal.papa>0&&state.bal.mama>0;}],
+ ['balance','バランス名人','両方の会社に入れていて、どちらも投資中のお金の3割以上','g',function(c){var t=c.inv;return t>=1000&&state.bal.papa>=t*0.3&&state.bal.mama>=t*0.3;}],
+ ['a1k','資産¥1,000','資産が¥1,000になった','b',function(c){return c.a>=1000;}],
+ ['a5k','資産¥5,000','資産が¥5,000になった','b',function(c){return c.a>=5000;}],
+ ['a10k','資産¥10,000','資産が1万円になった','s',function(c){return c.a>=10000;}],
+ ['a30k','資産¥30,000','資産が3万円になった','s',function(c){return c.a>=30000;}],
+ ['a50k','資産¥50,000','資産が5万円になった','g',function(c){return c.a>=50000;}],
+ ['a100k','資産¥100,000','資産が10万円になった','g',function(c){return c.a>=100000;}],
+ ['p100','はじめてのもうけ','もうけが¥100をこえた','b',function(c){return c.p>=100;}],
+ ['p1k','もうけ¥1,000','もうけが¥1,000をこえた','s',function(c){return c.p>=1000;}],
+ ['p5k','もうけ¥5,000','もうけが¥5,000をこえた','g',function(c){return c.p>=5000;}],
+ ['p10k','投資の達人','もうけが1万円をこえた','g',function(c){return c.p>=10000;}],
+ ['spin3','ルーレット3回','月末ルーレットを本番で3回まわした','b',function(c){return c.s.spin>=3;}],
+ ['spin6','ルーレット6回','月末ルーレットを本番で6回まわした','s',function(c){return c.s.spin>=6;}],
+ ['spin12','ルーレット12回','月末ルーレットを本番で12回まわした','s',function(c){return c.s.spin>=12;}],
+ ['spin24','ベテラン投資家','月末ルーレットを本番で24回まわした','g',function(c){return c.s.spin>=24;}],
+ ['sp_pos','★ラッキー','金色の★マスに止まった','s',function(c){return c.s.spPos>=1;}],
+ ['sp_neg','★ピンチ','紫の★マスに止まった。へこたれない！','s',function(c){return c.s.spNeg>=1;}],
+ ['big','大当たり','ママ株式会社の+80%に止まった','g',function(c){return c.s.big>=1;}],
+ ['streak3','3連続プラス','同じ会社で3回続けてプラス','s',function(c){return c.s.streak3>=1;}],
+ ['comeback','ピンチから復活','マイナスの次の月にプラスになった','b',function(c){return c.s.comeback>=1;}],
+ ['in5','おこづかい5回','おこづかいを5回もらった','b',function(c){return c.s.in>=5;}],
+ ['in12','おこづかい12回','おこづかいを12回もらった','s',function(c){return c.s.in>=12;}],
+ ['in24','おこづかいマスター','おこづかいを24回もらった','g',function(c){return c.s.in>=24;}],
+ ['practice10','練習熱心','練習ルーレットを10回まわした','b',function(c){return state.cnt.practice>=10;}],
+ ['practice50','練習の鬼','練習ルーレットを50回まわした','s',function(c){return state.cnt.practice>=50;}],
+ ['bday','お誕生日スペシャル','お誕生日スペシャルルーレットをまわした','g',function(c){return !!state.ev.bday;}],
+ ['xmas','クリスマススペシャル','クリスマススペシャルルーレットをまわした','g',function(c){return !!state.ev.xmas;}],
+ ['newshit','ニュースを読む力','ニュースどおりの結果になった（よい知らせでプラス／わるい知らせでマイナス）','b',function(c){return state.cnt.newsHit>=1;}],
+ ['newshit5','情報通','ニュースどおりの結果が5回','s',function(c){return state.cnt.newsHit>=5;}],
+ ['bank1','はじめての貯金','じいじ銀行にお金を預けた','b',function(c){return c.s.dep>=1;}],
+ ['int1','はじめての利息','じいじ銀行の利息をもらった','b',function(c){return c.s.int>=1;}],
+ ['int6','利息コツコツ','じいじ銀行の利息を6回もらった','s',function(c){return c.s.int>=6;}],
+ ['bank10k','貯金名人','じいじ銀行に1万円以上預けている','s',function(c){return state.bank>=10000;}],
+ ['triple','3つに分散','銀行・パパ・ママの3つ全部にお金がある','s',function(c){return state.bank>0&&state.bal.papa>0&&state.bal.mama>0;}],
+ ['div1','はじめての配当金','パパ株式会社から配当金をもらった','b',function(c){return c.s.div>=1;}],
+ ['div12','配当コツコツ','配当金を12回もらった','s',function(c){return c.s.div>=12;}],
+ ['div1k','配当金¥1,000','もらった配当金の合計が¥1,000をこえた','g',function(c){return c.s.divSum>=1000;}],
+ ['report','株主総会','年間レポートを見た','b',function(c){return state.cnt.report>=1;}],
+ ['fund1','投資信託デビュー','パパママ・インデックスを持った','b',function(c){return state.bal.fund+state.bal.nisa>0;}],
+ ['nisa1','NISAデビュー','NISA口座で投資信託を買った','s',function(c){return state.cost.nisa>0;}],
+ ['five','3社の株主','3つの会社すべての株を持った','g',function(c){return KEYS.every(function(k){return state.bal[k]>0;});}],
+ ['tax1','はじめての納税','利益にかかる税金を払った','s',function(c){return c.s.tax>=1;}]
+];
+var popQ=[],popBusy=false,showLocked=false,newIds={};
+function checkAch(){
+  if(spinning)return;
+  var a=totalAssets(),c={s:stats(),a:a,inv:invested(),p:a-state.net,h:Math.max(state.hold.papa,state.hold.mama)},got=[];
+  ACH.forEach(function(x){if(!state.ach[x[0]]&&x[4](c)){state.ach[x[0]]=Date.now();got.push(x);newIds[x[0]]=1;}});
+  if(!got.length)return;
+  state.updatedAt=Date.now();saveLocal();pushRemote();
+  $('#badgeSec').innerHTML=badgeHtml();
+  if(got.length>3)popQ.push({many:got});else got.forEach(function(x){popQ.push({one:x});});
+  nextPop();
+}
+function medalSvg(tier,lock,id){
+  var cls='medal-'+(lock?'x':tier),star=lock?'<text x="32" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="var(--m2)">？</text>'
+    :'<path d="M32 18l4.1 8.4 9.2 1.3-6.7 6.5 1.6 9.2L32 39l-8.2 4.4 1.6-9.2-6.7-6.5 9.2-1.3z" fill="#FFFFFF" opacity=".95"/>';
+  return '<svg viewBox="0 0 64 64" class="'+cls+'" aria-hidden="true"><path d="M20 2h10l6 18h-10zM44 2H34l-6 18h10z" fill="'+(lock?'#AAB2C2':(tier==='g'?'#C42B83':tier==='s'?'#1F5FD1':'#12794A'))+'"/>'
+    +'<circle cx="32" cy="34" r="22" fill="var(--m2)"/><circle cx="32" cy="34" r="18.5" fill="var(--m1)"/><circle cx="32" cy="34" r="18.5" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="2 3"/>'
+    +'<g transform="translate(0,2)">'+star+'</g></svg>';
+}
+function badgeHtml(){
+  var n=0;ACH.forEach(function(x){if(state.ach[x[0]])n++;});
+  var cells='';
+  ACH.forEach(function(x){
+    var on=!!state.ach[x[0]];if(!on&&!showLocked)return;
+    cells+='<button type="button" class="bcell'+(on?'':' lock')+(newIds[x[0]]?' new':'')+'" data-act="badge" data-id="'+x[0]+'" aria-label="'+x[1]+(on?'（ゲット済み）':'（まだ）')+'">'+medalSvg(x[3],!on)+'<span>'+x[1]+'</span></button>';
+  });
+  return '<div class="bhead"><h2 class="sec-title" id="h-badge">バッジ</h2><span class="muted" style="font-weight:800">'+n+' / '+ACH.length+'</span></div>'
+    +'<div class="bbar" aria-hidden="true"><i style="width:'+(n/ACH.length*100).toFixed(1)+'%"></i></div>'
+    +(cells?'<div class="bgrid">'+cells+'</div>':'<p class="empty">まだバッジはありません。おこづかいを入れてみよう！</p>')
+    +'<button type="button" class="btn btn-line2 bmore" data-act="bmore">'+(showLocked?'ゲットしたバッジだけ見る':'まだのバッジも見る')+'</button>';
+}
+function nextPop(){
+  if(popBusy||!popQ.length||spinning||adm.open||introOpen)return;
+  popBusy=true;
+  var q=popQ.shift(),el=$('#pop'),h;
+  if(q.help){
+    var hp=HELP[q.help];h='<div class="popc"><div class="pk">ことばの説明</div><h2 id="pop-t">'+hp[0]+'</h2><p class="ptxt">'+hp[1]+'</p>';
+  }else if(q.many){
+    h='<div class="popc hot"><div class="pk">バッジゲット！</div><div class="popm go">'+medalSvg('g',false)+'</div><h2 id="pop-t">'+q.many.length+'個のバッジをゲット！</h2><p>'+q.many.map(function(x){return x[1];}).join('、')+'</p>';
+  }else if(q.one){
+    var x=q.one;h='<div class="popc hot"><div class="pk">バッジゲット！</div><div class="popm go">'+medalSvg(x[3],false)+'</div><h2 id="pop-t">'+x[1]+'</h2><p>'+x[2]+'</p>';
+  }else{
+    var y=q.view,on=!!state.ach[y[0]];
+    h='<div class="popc"><div class="pk">'+(on?'ゲット済み・'+(function(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate();})(state.ach[y[0]]):'まだのバッジ')+'</div><div class="popm">'+medalSvg(y[3],!on)+'</div><h2 id="pop-t">'+y[1]+'</h2><p>'+(on?'':'条件：')+y[2]+'</p>';
+  }
+  el.innerHTML=h+'<button type="button" class="btn btn-gold" data-act="popOk">'+(q.view||q.help?'閉じる':'やったね！')+'</button></div>';
+  el.hidden=false;
+  if(!q.view&&!q.help&&!HS())burst();
+  var b=el.querySelector('button');if(b)b.focus({preventScroll:true});
+}
+function closePop(){
+  var el=$('#pop');el.hidden=true;el.innerHTML='';popBusy=false;
+  if(popQ.length)setTimeout(nextPop,250);
+}
+
+/* ---------- amount panel ---------- */
+function ticketMax(){
+  var m=ticket.mode;
+  if(m==='out'||m==='dep')return state.wallet;
+  if(m==='sell')return state.bal[ticket.co];
+  if(m==='buy'&&ticket.co==='nisa')return Math.min(state.bank,nisaRoom());
+  if(m==='wd'||m==='buy')return state.bank;
+  return 100000;
+}
+function ticketHtml(){
+  var m=ticket.mode,co=ticket.co,max=ticketMax();
+  var title,info,btn,amts;
+  var fr=feeOf(1000,co)?state.cfg.fee:0,acct=co==='nisa'?'（NISA）':(co==='fund'&&HS()?'（ふつうの口座）':'');
+  if(m==='buy'){title=HS()?CO[co==='nisa'?'fund':co].name+acct+'を買う':CO[co].name+'にお金を入れる';info=t('じいじ銀行のお金で投資します。銀行 ','銀行 ')+yen(state.bank)+(fr?'・手数料 '+fr+'%':'・手数料なし')+(co==='nisa'?'・NISAで使える残り '+yen(nisaRoom()):'');btn=t('入れる','買う');amts=[100,500,1000,3000];}
+  else if(m==='sell'){title=HS()?CO[co==='nisa'?'fund':co].name+acct+'を売る':CO[co].name+'からお金を戻す';info=t('戻したお金は、じいじ銀行に入ります。入れているお金 ','今の価値 ')+yen(max)+(HS()?'・買った金額 '+yen(state.cost[co]):'')+(fr?'・手数料 '+fr+'%':'')+(HS()?(co==='nisa'?'・税金なし':'・もうけに'+TAX+'%の税金'):'');btn=t('戻す','売る');amts=[100,500,1000];}
+  else if(m==='dep'){title=t('じいじ銀行に預ける','銀行に預けた');info=t('おさいふ ','財布 ')+yen(state.wallet)+'・手数料なし';btn=t('預ける','預ける');amts=[100,500,1000,3000];}
+  else if(m==='wd'){title=t('じいじ銀行から引き出す','銀行から引き出した');info=t('預けているお金 ','預けているお金 ')+yen(max)+'・手数料なし';btn=t('引き出す','引き出す');amts=[100,500,1000];}
+  else if(m==='in'){title='おこづかいをもらった';info='もらった金額を入れよう';btn='おさいふに入れる';amts=[500,1000,3000,5000];}
+  else{title='おさいふから使った';info='おさいふ '+yen(state.wallet);btn='使った';amts=[100,500,1000];}
+  var chips='';
+  amts.forEach(function(a){if(m==='in'||a<=max)chips+='<button type="button" class="chip" data-act="chip" data-amt="'+a+'">'+nf.format(a)+'</button>';});
+  if((m==='sell'||m==='wd')&&max>=2)chips+='<button type="button" class="chip" data-act="chip" data-amt="half">半分</button>';
+  if(m!=='in'&&max>0)chips+='<button type="button" class="chip" data-act="chip" data-amt="max">ぜんぶ</button>';
+  return '<div class="ticket '+(co==='nisa'?'fund':(co||''))+'" role="group" aria-labelledby="t-title">'
+    +'<h3 id="t-title">'+title+'</h3><p class="info">'+info+'</p>'
+    +'<label class="sr" for="amt">金額（円）</label>'
+    +'<div class="field"><span aria-hidden="true">¥</span><input id="amt" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0"></div>'
+    +'<div class="chips">'+chips+'</div>'
+    +'<p class="prev" id="tPrev" aria-live="polite"></p><p class="pwarn" id="tWarn"></p><p class="err" id="tErr" aria-live="polite"></p>'
+    +'<div class="t-btns"><button type="button" class="btn btn-solid" id="tOk" data-act="confirm" disabled>'+btn+'</button>'
+    +'<button type="button" class="btn btn-outline" data-act="close">やめる</button></div></div>';
+}
+function readAmt(){var el=$('#amt');if(!el||el.value==='')return 0;var n=parseInt(el.value,10);return isFinite(n)?n:0;}
+function checkAmt(){
+  if(!ticket)return false;
+  var m=ticket.mode,co=ticket.co,n=readAmt(),max=ticketMax(),err='',prev='',ok=false,warn='',f=(m==='buy'||m==='sell')?feeOf(n,co):0,now=new Date();
+  if(!n){
+    if(m==='buy'&&max===0)err='じいじ銀行にお金がありません。投資するには、先に銀行に「預ける」をしよう。';
+    else if((m==='out'||m==='dep')&&max===0)err='おさいふが空っぽです。'+(m==='dep'?'パパ・ママにおこづかいを入れてもらおう。':'');
+    else prev='金額を入れよう';
+  }else if(n>max){
+    if(m==='in')err='いちどに入れられるのは '+yen(max)+' までです。';
+    else if(m==='sell')err='入れているお金は '+yen(max)+' です。';
+    else if(m==='wd')err='預けているお金は '+yen(max)+' です。';
+    else if(m==='buy'&&co==='nisa'&&n>nisaRoom())err='NISAで使える残りは '+yen(nisaRoom())+' です（1年で'+yen(NISA_Y)+'・合計'+yen(NISA_ALL)+'まで）。';
+    else if(m==='buy')err=max?t('じいじ銀行には ','銀行には ')+yen(max)+t(' しかありません。',' しかありません。'):t('じいじ銀行にお金がありません。投資するには、先に銀行に「預ける」をしよう。','銀行にお金がありません。先に銀行に預けてください。');
+    else err='おさいふには '+yen(max)+' しかありません。';
+  }else if(f&&n<=f){
+    err='手数料（'+yen(f)+'）より多い金額にしよう。';
+  }else{
+    ok=true;
+    if(m==='buy'){prev=HS()?yen(n)+' で買います'+(f?'（手数料 '+yen(f)+'、株になるのは '+yen(n-f)+'）':'')+'。銀行は '+yen(state.bank-n)+' になります':yen(n)+' を入れます'+(f?'（手数料 '+yen(f)+'）。'+CO[co].name+'に入るのは '+yen(n-f):'')+'。銀行は '+yen(state.bank-n)+' になります';var mk=missKey(co,now);if(mk)warn=t('しめきりを過ぎているので、このお金は'+monthNum(nextMonth(mk))+'月分のルーレットから対象になります','締め切りを過ぎているので、'+monthNum(nextMonth(mk))+'月分から対象になります');}
+    else if(m==='sell'){var tx=taxOfSale(co,n);prev=HS()?yen(n)+' 分を売ります。'+(f?'手数料 '+yen(f)+'・':'')+'買った金額 '+yen(tx.cp)+'・もうけ '+(tx.gain>=0?'+':'−')+absYen(tx.gain)+(tx.x?'・税金 '+yen(tx.x):'')+'。銀行に '+yen(n-f-tx.x)+' 入ります':yen(n)+' を戻します'+(f?'（手数料 '+yen(f)+'）':'')+'。銀行に '+yen(n-f)+' 入ります。'+CO[co].name+'は '+yen(max-n)+' になります';}
+    else if(m==='dep'){prev=yen(n)+' を預けます。銀行は '+yen(state.bank+n)+'、おさいふは '+yen(state.wallet-n)+' になります';var bk=missKey('bank',now);if(bk)warn='しめきりを過ぎているので、このお金の利息は'+monthNum(nextMonth(bk))+'月分からです';}
+    else if(m==='wd')prev=yen(n)+' を引き出します。おさいふは '+yen(state.wallet+n)+' になります';
+    else if(m==='in')prev='おさいふが '+yen(state.wallet+n)+' になります';
+    else prev='おさいふが '+yen(state.wallet-n)+' になります';
+  }
+  var p=$('#tPrev'),e=$('#tErr'),b=$('#tOk'),w=$('#tWarn');
+  if(w)w.textContent=warn;
+  if(p)p.textContent=prev;if(e)e.textContent=err;if(b)b.disabled=!ok;
+  return ok;
+}
+function clearSlots(){Array.prototype.forEach.call(document.querySelectorAll('.slot[id^="slot-"]'),function(el){el.innerHTML='';});}
+function closeSlots(){if(spinning)return;ticket=null;rp=null;clearSlots();}
+function showSlot(slot){
+  var calmNow=calm();
+  slot.scrollIntoView({block:'center',behavior:calmNow?'auto':'smooth'});
+}
+function openTicket(mode,co){
+  if(spinning||mode==='in'||mode==='out')return;
+  ticket={mode:mode,co:co||''};rp=null;
+  clearSlots();
+  var slot=$('#slot-'+slotOf(co));
+  slot.innerHTML=ticketHtml();
+  checkAmt();
+  var inp=$('#amt');
+  if(inp)inp.focus({preventScroll:true});
+  showSlot(slot);
+}
+function chip(a){
+  var max=ticketMax(),n;
+  if(a==='max')n=max;else if(a==='half')n=Math.max(1,Math.floor(max/2));else n=parseInt(a,10);
+  var inp=$('#amt');inp.value=n>0?String(n):'';
+  checkAmt();inp.focus({preventScroll:true});
+}
+var tt;
+function toast(msg){var el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('show');},3800);}
+function commit(){
+  noteTime();
+  recordHist();
+  state.updatedAt=Date.now();
+  if(state.log.length>300)state.log.length=300;
+  saveLocal();pushRemote();render();
+  checkAch();
+}
+function confirmTicket(){
+  if(!ticket||!checkAmt())return;
+  var m=ticket.mode,co=ticket.co,n=readAmt(),msg;
+  if(m==='in'){
+    state.wallet+=n;state.net+=n;state.log.unshift({t:Date.now(),k:'in',co:'',amt:n,p:0,text:'',m:''});
+    msg=yen(n)+' をおさいふに入れました！';
+  }else if(m==='out'){
+    state.wallet-=n;state.net-=n;state.log.unshift({t:Date.now(),k:'out',co:'',amt:n,p:0,text:'',m:''});
+    msg=yen(n)+' 使いました。';
+  }else if(m==='buy'){
+    var f=feeOf(n,co),now=new Date(),mk=missKey(co,now);
+    state.bank-=n;takeFresh('bank',n);state.bal[co]+=n-f;state.cost[co]+=n;addFresh(co,mk,n-f);
+    if(co==='nisa'){var yy=now.getFullYear();if(state.nisaY.y!==yy)state.nisaY={y:yy,used:0};state.nisaY.used+=n;}
+    state.log.unshift({t:Date.now(),k:'buy',co:co,amt:n,p:0,text:'',m:'',f:f,c:n,x:0});
+    msg=t(CO[co].name+'に '+yen(n-f)+' 入れました！',CO[co].name+' を '+yen(n)+' 分買いました。')+(f?'（手数料 '+yen(f)+'）':'');
+  }else if(m==='sell'){
+    var tx=taxOfSale(co,n),f2=tx.f,net2=n-f2-tx.x;
+    state.bal[co]-=n;takeFresh(co,n);state.cost[co]=Math.max(0,state.cost[co]-tx.cp);if(state.bal[co]<=0)state.cost[co]=0;
+    state.bank+=net2;addFresh('bank',missKey('bank',new Date()),net2);
+    state.log.unshift({t:Date.now(),k:'sell',co:co,amt:n,p:0,text:'',m:'',f:f2,c:tx.cp,x:tx.x});
+    msg=t(CO[co].name+'から じいじ銀行に '+yen(net2)+' 戻しました。',CO[co].name+' を売って、銀行に '+yen(net2)+' 入りました。')+(f2||tx.x?'（'+(f2?'手数料 '+yen(f2):'')+(f2&&tx.x?'・':'')+(tx.x?'税 '+yen(tx.x):'')+'）':'');
+  }else if(m==='dep'){
+    state.wallet-=n;state.bank+=n;addFresh('bank',missKey('bank',new Date()),n);state.log.unshift({t:Date.now(),k:'dep',co:'',amt:n,p:0,text:'',m:'',f:0});
+    msg='じいじ銀行に '+yen(n)+' 預けました！';
+  }else{
+    state.bank-=n;takeFresh('bank',n);state.wallet+=n;state.log.unshift({t:Date.now(),k:'wd',co:'',amt:n,p:0,text:'',m:'',f:0});
+    msg='じいじ銀行から '+yen(n)+' 引き出しました。';
+  }
+  ticket=null;clearSlots();commit();toast(msg);
+}
+
+/* ---------- roulette ---------- */
+function wheelSvg(list,isEv){
+  var R=96,step=45,out='',lbl=[];
+  function P(r,a){var t=a*Math.PI/180;return [(r*Math.sin(t)).toFixed(2),(-r*Math.cos(t)).toFixed(2)];}
+  list.forEach(function(s,i){
+    var a0=i*step,a1=a0+step,p0=P(R,a0),p1=P(R,a1);
+    var kind=isEv?'e'+(i%3):(s.s?(s.p>0?'sp':'spn'):(s.p>0?'pos':'neg'));
+    out+='<path class="seg-'+kind+'" d="M0 0L'+p0[0]+' '+p0[1]+'A'+R+' '+R+' 0 0 1 '+p1[0]+' '+p1[1]+'Z" stroke="var(--surface)" stroke-width="2"/>';
+    var c=a0+step/2,rt=(c>90&&c<270)?c+180:c;
+    var tp=P(s.s?54:62,c);
+    out+='<text class="wtxt wt-'+kind+'" x="'+tp[0]+'" y="'+tp[1]+'" font-size="'+(s.s?15:14)+'" dy=".35em" transform="rotate('+rt+' '+tp[0]+' '+tp[1]+')">'+pctS(s.p)+'</text>';
+    if(s.s){var sp=P(77,c);out+='<text class="wtxt wt-'+kind+'" x="'+sp[0]+'" y="'+sp[1]+'" font-size="13" dy=".35em" transform="rotate('+rt+' '+sp[0]+' '+sp[1]+')">★</text>';}
+    lbl.push((s.s?'特殊マス ':'')+pctS(s.p));
+  });
+  out+='<circle r="97" fill="none" stroke="var(--ink)" stroke-width="3"/><circle r="12" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>';
+  return '<svg class="wheel" id="wheel" viewBox="-100 -100 200 200" aria-hidden="true" style="transform:rotate('+rot+'deg)">'+out+'</svg><span class="sr">ルーレットのマス：'+lbl.join('、')+'</span>';
+}
+function evInv(){return invested();}
+function rpInfoHtml(){
+  if(rp.ev){
+    var e=curEv(rp.ev),inv=evInv();
+    if(!e)return 'スペシャルの期間は終わりました。';
+    if(e.preview)return 'プレビュー中：練習でまわせます（お金は変わりません）。';
+    if(state.ev[e.type]===e.key)return '今年はもうまわしました。練習ならできます。';
+    if(inv<=0)return 'まだ会社にお金を入れていません。入れてからまわそう（'+md(e.end)+'まで）。';
+    return '会社に入れている合計 '+yen(inv)+' が、必ずふえる！ '+md(e.end)+' までに1回だけ。';
+  }
+  var co=rp.co,due=cur.due[co],bal=state.bal[co];
+  var el=due?eligible(co,dueKey(cur.now)):0,mn=due?monthNum(dueKey(cur.now)):0;
+  if(due&&el>0){var nb=0,nw=newsFor(co,dueKey(cur.now));return (nw?(nw>0?'【よい知らせの月】':'【わるい知らせの月】'):'')+mn+'月分の本番！ 対象の '+yen(el)+(el<bal?'（しめきり後の '+yen(bal-el)+' は対象外）':'')+' が、増えるか減るか…（'+graceEnd(cur.now)+'までにまわそう）';}
+  if(due&&bal>0)return mn+'月分のしめきりまでに入れたお金がないので、'+mn+'月分はまわせません。いま入っているお金は、次の月末から対象です。';
+  if(due)return mn+'月分は、しめきりまでにお金を入れていないので、まわせません。今から入れたお金は、次の月末から対象です。';
+  var ne=nextEnd(state.done[co],cur.now);
+  return '次の本番は '+ne.m+'/'+ne.d+'（あと'+ne.days+'日）。今は練習だけできます。';
+}
+function rpBtnsHtml(){
+  if(rp.ev){
+    var e=curEv(rp.ev),can=e&&!e.preview&&state.ev[e.type]!==e.key;
+    return (can?'<button type="button" class="btn btn-solid" data-act="spin" data-real="1"'+(evInv()>0?'':' disabled')+'>スペシャルルーレットをまわす！</button>':'')
+      +'<button type="button" class="btn '+(can?'btn-outline':'btn-solid')+'" data-act="spin" data-real="0">練習でまわす</button>'
+      +'<button type="button" class="btn btn-outline" data-act="close">閉じる</button>';
+  }
+  var co=rp.co,due=cur.due[co],bal=due?eligible(co,dueKey(cur.now)):0;
+  return (due?'<button type="button" class="btn btn-solid" data-act="spin" data-real="1"'+(bal>0?'':' disabled')+'>ルーレットをまわす！</button>':'')
+    +'<button type="button" class="btn '+(due?'btn-outline':'btn-solid')+'" data-act="spin" data-real="0">練習でまわす</button>'
+    +'<button type="button" class="btn btn-outline" data-act="close">閉じる</button>';
+}
+function rouletteHtml(){
+  if(rp.ev){
+    var tv=rp.ev;
+    return '<div class="ticket evt '+evCls(tv)+'" role="group" aria-labelledby="r-title">'
+      +'<h3 id="r-title">'+(tv==='bday'?'お誕生日':'クリスマス')+'スペシャルルーレット</h3>'
+      +'<p class="info" id="rpInfo">'+rpInfoHtml()+'</p>'
+      +'<div class="wheelBox"><div class="pointer" aria-hidden="true"></div>'+wheelSvg(evw(tv),true)+'</div>'
+      +'<p class="wleg">マイナスなし！ どのマスでも、パパとママの会社に入れているお金がふえます</p>'
+      +'<div id="rpRes" aria-live="polite"></div>'
+      +'<div class="r-btns" id="rpBtns">'+rpBtnsHtml()+'</div></div>';
+  }
+  var co=rp.co;
+  return '<div class="ticket '+co+'" role="group" aria-labelledby="r-title">'
+    +'<h3 id="r-title">'+CO[co].name+t('のルーレット','のルーレット')+'</h3>'
+    +'<p class="info" id="rpInfo">'+rpInfoHtml()+'</p>'
+    +'<div class="wheelBox"><div class="pointer" aria-hidden="true"></div>'+wheelSvg(WHEEL[co],false)+'</div>'
+    +'<p class="wleg">★ は特殊マス（金：大きくプラス／紫：大きくマイナス）</p>'
+    +'<div id="rpRes" aria-live="polite"></div>'
+    +'<div class="r-btns" id="rpBtns">'+rpBtnsHtml()+'</div></div>';
+}
+function openEv(t){
+  if(spinning)return;
+  rp={ev:t};ticket=null;
+  clearSlots();
+  var slot=$('#slot-hero');
+  slot.innerHTML=rouletteHtml();
+  showSlot(slot);
+}
+function openRoulette(co){
+  if(spinning)return;
+  rp={co:co};ticket=null;
+  clearSlots();
+  var slot=$('#slot-'+co);
+  slot.innerHTML=rouletteHtml();
+  showSlot(slot);
+}
+function resultHtml(res,real,delta,bp){
+  var gain=res.p>0,tags=[];
+  if(res.sp)tags.push('★ 特殊マス！');
+  if(rp&&rp.ev)tags.push('スペシャル！');
+  if(!real)tags.push('練習');
+  var amt;
+  if(!real)amt='練習なので、お金は変わりません';
+  else if(delta===0)amt='お金は変わりませんでした';
+  else amt=absYen(delta)+(gain?' 増えた！':' 減った…');
+  return '<div class="rr '+(gain?'gain':'loss')+(res.sp?' sp':'')+' show">'
+    +(tags.length?'<div class="rtag">'+tags.join('　')+'</div>':'')
+    +(PIX()?'<div class="rrx">'+girl(gain?'happy':'sad')+'</div>':'')
+    +'<div class="rev">'+esc(res.text)+'</div><div class="rpct">'+pctS(res.p)+'</div>'
+    +(bp?'<div class="rbon">ずっと持っているボーナス +'+bp+'%</div>':'')
+    +'<div class="ramt">'+amt+'</div></div>';
+}
+function spin(real){
+  if(spinning||!rp)return;
+  if(real&&clockBad()){toast(clockMsg());return;}
+  var co=rp.co,now=new Date(),isEv=!!rp.ev,idx=isEv?Math.floor(rnd()*8):pickIdx(co,real?dueKey(now):monthKey(now)),res,before,delta=0;
+  if(isEv){
+    var ev=curEv(rp.ev);
+    if(real&&(!ev||ev.preview||state.ev[ev.type]===ev.key||evInv()<=0))return;
+    res=evResult(rp.ev,idx,rnd());
+    if(real){
+      recordHist();
+      ALLH.forEach(function(k){var a=newBalance(state.bal[k],res.p);delta+=a-state.bal[k];state.bal[k]=a;});
+      state.ev[ev.type]=ev.key;
+      state.log.unshift({t:Date.now(),k:'ev',co:'',amt:delta,p:res.p,text:res.text,m:'',e:ev.type});
+      state.updatedAt=Date.now();
+      if(state.log.length>300)state.log.length=300;
+      saveLocal();pushRemote();
+    }
+  }else{
+  if(real){applyInterest();}
+  if(real&&(!isDue(state,co,now)||eligible(co,dueKey(now))<=0))return;
+  res=spinResult(co,idx,rnd());before=real?eligible(co,dueKey(now)):state.bal[co];
+  }
+  var bp=0;
+  if(real&&!isEv){
+    var mk=dueKey(now);
+    var nd=newsFor(co,mk);if(nd&&(res.p>0)===(nd>0))state.cnt.newsHit++;
+    var after=newBalance(before,res.p);
+    delta=after-before;
+    state.bal[co]+=delta;state.done[co]=mk;
+    state.fresh[co]=state.fresh[co].filter(function(f){return f.k>mk;});
+    state.last[co]={m:mk,p:res.p,sp:res.sp?1:0,text:res.text};
+    state.log.unshift({t:Date.now(),k:'spin',co:co,amt:delta,p:res.p,text:res.text,m:mk});
+    recordHist();
+    state.updatedAt=Date.now();
+    if(state.log.length>300)state.log.length=300;
+    saveLocal();pushRemote();
+  }
+  spinning=true;
+  var box=$('#rpRes');if(box)box.innerHTML='<p class="muted" style="text-align:center">回転中…</p>';
+  var pn=$('.ticket.'+co+' [role="group"]')||document.getElementById('rpBtns');
+  Array.prototype.forEach.call(document.querySelectorAll('#rpBtns button'),function(b){b.disabled=true;});
+  var wheel=$('#wheel'),c=idx*45+22.5+(Math.random()-0.5)*30;
+  var add=((360-c)-(rot%360)+720)%360+360*6;
+  rot+=add;
+  var quick=calm();
+  if(quick)wheel.style.transition='none';
+  wheel.style.transform='rotate('+rot+'deg)';
+  setTimeout(function(){
+    spinning=false;
+    if(!real){state.cnt.practice++;state.updatedAt=Date.now();saveLocal();pushRemote();}
+    if(real)render();
+    var b2=$('#rpRes');if(b2)b2.innerHTML=resultHtml(res,real,delta,bp);
+    if(rp){var inf=$('#rpInfo'),bt=$('#rpBtns');if(inf)inf.textContent=rpInfoHtml();if(bt)bt.innerHTML=rpBtnsHtml();}
+    if(isEv)burst();
+    checkAch();
+  },quick?50:5200);
+}
+
+/* ---------- admin ---------- */
+var adm={open:false,step:'pin',buf:'',first:'',err:'',fails:0,lockUntil:0,resetAsk:false,change:false,lastKey:null,shake:false,msg:''};
+function todayYmd(){var n=new Date();return n.getFullYear()+'-'+pad2(n.getMonth()+1)+'-'+pad2(n.getDate());}
+function openAdm(){
+  if(spinning)return;
+  closeSlots();
+  adm.open=true;adm.buf='';adm.err='';adm.msg='';adm.resetAsk=false;adm.change=false;adm.lastKey=null;adm.undoT=null;adm.undoErr='';adm.bk='';adm.bkErr='';adm.bkAsk=false;adm.bkData=null;
+  adm.step=state.pin?'pin':'set1';
+  $('#adm').hidden=false;document.body.style.overflow='hidden';
+  renderAdm();
+  var f=$('#adm [data-act="admClose"]');if(f)f.focus();
+}
+function closeAdm(){
+  setTimeout(nextPop,300);
+  adm.open=false;adm.buf='';$('#adm').hidden=true;$('#adm').innerHTML='';document.body.style.overflow='';
+  var b=$('.admBtn');if(b)b.focus({preventScroll:true});
+}
+try{adm.lockUntil=Number(localStorage.getItem('papamama-lock'))||0;}catch(e){}
+function locked(){return Date.now()<adm.lockUntil;}
+function pinView(){
+  var t={pin:'暗証番号（4けた）を入れてください',set1:adm.change?'新しい暗証番号（4けた）を入れてください':'はじめに、管理画面の暗証番号（4けた）を決めてください',set2:'確認のため、もう一度入れてください'}[adm.step];
+  var dots='';for(var i=0;i<4;i++)dots+='<span class="dot'+(i<adm.buf.length?' on':'')+'"></span>';
+  var lk=locked(),keys=['1','2','3','4','5','6','7','8','9','','0','del'],pad='';
+  keys.forEach(function(k){
+    if(!k){pad+='<span></span>';return;}
+    pad+='<button type="button" class="key" data-act="k" data-k="'+k+'"'+(lk?' disabled':'')+(k==='del'?' aria-label="1文字消す"':'')+'>'+(k==='del'?'←':k)+'</button>';
+  });
+  var err=lk?'まちがいが続いたので、'+Math.ceil((adm.lockUntil-Date.now())/1000)+'秒まってね':adm.err;
+  return '<div class="card pinbox"><p id="pinMsg">'+t+'</p><div class="dots'+(adm.shake?' shake':'')+'" role="img" aria-label="'+adm.buf.length+'けた入力済み">'+dots+'</div>'
+    +'<p class="err" aria-live="polite">'+esc(err)+'</p><div class="pad" role="group" aria-labelledby="pinMsg">'+pad+'</div>'
+    +(adm.step==='pin'?'<button type="button" class="lnk" data-act="admForgot">暗証番号を忘れたとき</button>':'')
+    +(adm.change?'<button type="button" class="lnk" data-act="admBack">変えるのをやめる</button>':'')
+    +'</div>';
+}
+function forgotView(){
+  return '<div class="card"><h3>暗証番号を忘れたとき</h3><p>暗証番号は取り出せません。消すには、お金・記録・設定をすべて消して、最初からやり直します。</p>'
+    +'<div class="btnrow"><button type="button" class="btn btn-danger fill" data-act="admWipe">すべて消して最初から</button><button type="button" class="btn btn-line2" data-act="admBack">もどる</button></div></div>';
+}
+function mainView(){
+  var c=state.child,now=new Date(),nb=nextBday(c,now),y=now.getFullYear();
+  var xs=(now.getMonth()===11&&now.getDate()>25)?y+1:y;
+  function rc(v,l){return '<label class="rc"><input type="radio" name="sex" value="'+v+'"'+(c.sex===v?' checked':'')+'><span>'+l+'</span></label>';}
+  return '<div class="card"><h3>モード</h3><div class="rcs">'
+    +'<label class="rc"><input type="radio" name="mode" value="kid"'+(HS()?'':' checked')+'><span>中学生モード</span></label>'
+    +'<label class="rc"><input type="radio" name="mode" value="hs"'+(HS()?' checked':'')+'><span>高校生モード</span></label></div>'
+    +'<p class="muted" style="font-size:15px">高校生モード：見た目が大人っぽくなり、演出がひかえめに（専門用語は使わず、やさしい言葉のまま）。投資先がばあば株式会社と投資信託の2つ増え、利益への税金（20%）とこどもNISA（非課税）が加わります。お金・記録・バッジはそのまま引き継ぎます。</p>'
+    +'<button type="button" class="btn btn-solid papa" data-act="admMode">モードを保存する</button></div>'
+    +'<div class="card"><h3>見た目</h3><div class="rcs">'
+    +'<label class="rc"><input type="radio" name="look" value="pixel"'+(PIX()?' checked':'')+'><span>ドット絵（マネミ・マネオあり）</span></label>'
+    +'<label class="rc"><input type="radio" name="look" value="plain"'+(PIX()?'':' checked')+'><span>ふつう</span></label></div>'
+    +'<fieldset class="fld" style="margin-top:6px"><legend>文字の大きさ</legend><div class="rcs"><label class="rc"><input type="radio" name="fs" value="md"'+(state.cfg.fs==='lg'?'':' checked')+'><span>ふつう</span></label><label class="rc"><input type="radio" name="fs" value="lg"'+(state.cfg.fs==='lg'?' checked':'')+'><span>大きめ</span></label></div></fieldset>'
+    +'<button type="button" class="btn btn-solid papa" data-act="admLook">見た目を保存する</button></div>'
+    +'<div class="card"><h3>お子さまの情報</h3>'
+    +'<div class="fld"><label for="cName">よび名（任意）</label><input id="cName" type="text" maxlength="12" autocomplete="off" placeholder="例：ゆうたくん" value="'+esc(c.name)+'"></div>'
+    +'<div class="fld"><label for="cBirth">生年月日</label><input id="cBirth" type="date" min="2000-01-01" max="'+todayYmd()+'" value="'+esc(c.birth)+'"></div>'
+    +'<fieldset class="fld"><legend>性別</legend><div class="rcs">'+rc('boy','男の子')+rc('girl','女の子')+rc('','選ばない')+'</div></fieldset>'
+    +'<p class="muted" style="font-size:15px">性別は、お誕生日の演出の色に使います（男の子：青／女の子：ピンク／選ばない：オレンジ）。「女の子」にすると白とピンクのかわいいデザイン、「男の子」にすると白と青のかっこいいデザインになり、案内役も男の子の「マネオ」に変わります。</p>'
+    +'<p class="err" aria-live="polite">'+esc(adm.err)+'</p>'
+    +'<button type="button" class="btn btn-solid papa" data-act="admSave">保存する</button></div>'
+    +'<div class="card"><h3>スペシャルの日</h3><ul class="dl">'
+    +'<li>お誕生日：'+(nb?nb.d.getFullYear()+'年 '+md(nb.d)+'〜'+md(nb.end)+'（'+nb.age+'さい）':'生年月日を入れると決まります')+'</li>'
+    +'<li>クリスマス：'+xs+'年 12/24〜12/25</li></ul>'
+    +'<p class="muted" style="font-size:15px">期間中は背景と演出が変わり、プラスだけのスペシャルルーレットを1回まわせます。期間が終わると元にもどります。</p>'
+    +'<div class="btnrow"><button type="button" class="btn btn-line2" data-act="pv" data-ev="bday">誕生日の演出を見る</button><button type="button" class="btn btn-line2" data-act="pv" data-ev="xmas">クリスマスの演出を見る</button></div></div>'
+    +'<div class="card"><h3>おこづかい</h3>'
+    +'<p>いまのおさいふ：<b>'+yen(state.wallet)+'</b></p>'
+    +'<div class="fld"><label for="admAmt">金額（円）</label><input id="admAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></div>'
+    +'<div class="chips">'+[500,1000,3000,5000].map(function(a){return '<button type="button" class="chip" data-act="admChip" data-amt="'+a+'">'+nf.format(a)+'</button>';}).join('')+'</div>'
+    +'<p class="err" id="admMoneyErr" aria-live="polite"></p>'
+    +'<div class="btnrow"><button type="button" class="btn btn-solid papa" data-act="admIn">おさいふに入れる</button><button type="button" class="btn btn-line2" data-act="admOut">使った分を引く</button></div></div>'
+    +'<div class="card"><h3>おこづかいの自動追加</h3>'
+    +'<div class="fld"><label for="autoAmt">毎月の金額（0で止める）</label><input id="autoAmt" type="text" inputmode="numeric" autocomplete="off" value="'+(state.cfg.autoAmt||'')+'" placeholder="0"></div>'
+    +'<div class="fld"><label for="autoDay">入れる日</label><select id="autoDay">'+Array.apply(null,Array(28)).map(function(_,i){return '<option value="'+(i+1)+'"'+(state.cfg.autoDay===i+1?' selected':'')+'>毎月'+(i+1)+'日</option>';}).join('')+'</select></div>'
+    +'<p class="muted" style="font-size:15px">'+(state.cfg.autoAmt>0?'いまの設定：毎月'+state.cfg.autoDay+'日に '+yen(state.cfg.autoAmt)+'。アプリを開いたときに、その日を過ぎていれば入ります。':'いまは自動で入れていません。')+'</p>'
+    +'<button type="button" class="btn btn-solid papa" data-act="admAuto">自動追加を保存する</button></div>'
+    +'<div class="card"><h3>ゲームのルール</h3>'
+    +'<fieldset class="fld"><legend>じいじ銀行の利息（1か月あたり）</legend><div class="rcs">'+[0,0.5,1].map(function(v){return '<label class="rc"><input type="radio" name="rate" value="'+v+'"'+(state.cfg.rate===v?' checked':'')+'><span>'+v+'%</span></label>';}).join('')+'</div></fieldset>'
+    +'<fieldset class="fld"><legend>会社に入れる・戻すときの手数料</legend><div class="rcs">'+[0,1,2].map(function(v){return '<label class="rc"><input type="radio" name="fee" value="'+v+'"'+(state.cfg.fee===v?' checked':'')+'><span>'+(v?v+'%':'なし')+'</span></label>';}).join('')+'</div></fieldset>'
+    +'<fieldset class="fld"><legend>月の途中のニュース（パパママ新聞）</legend><div class="rcs"><label class="rc"><input type="radio" name="news" value="1"'+(state.cfg.news?' checked':'')+'><span>あり</span></label><label class="rc"><input type="radio" name="news" value="0"'+(state.cfg.news?'':' checked')+'><span>なし</span></label></div></fieldset>'
+    +'<p class="muted" style="font-size:15px">しめきり（月末の2日前）までに入れたお金だけが、その月のルーレットと利息の対象になります。</p>'
+    +'<button type="button" class="btn btn-solid papa" data-act="admRules">ルールを保存する</button></div>'
+    +undoHtml()
+    +'<div class="card"><h3>データのバックアップ</h3>'
+    +'<p style="font-size:15px">データを文字にしてコピーできます。メモアプリなどに保存しておくと、あとで元にもどせます。</p>'
+    +'<button type="button" class="btn btn-line2" data-act="bkMake">バックアップの文字を作ってコピー</button>'
+    +(adm.bk?'<label class="sr" for="bkOut">バックアップの文字</label><textarea id="bkOut" readonly>'+esc(adm.bk)+'</textarea>':'')
+    +'<div class="fld"><label for="bkIn">元にもどす（保存しておいた文字をはりつけ）</label><textarea id="bkIn" placeholder="PPM1:…"></textarea></div>'
+    +'<p class="err" aria-live="polite">'+esc(adm.bkErr||'')+'</p>'
+    +(adm.bkAsk?'<p>いまのデータは、はりつけたデータに置きかわります。いいですか？</p><div class="btnrow"><button type="button" class="btn btn-danger fill" data-act="bkYes">置きかえる</button><button type="button" class="btn btn-line2" data-act="bkNo">やめる</button></div>':'<button type="button" class="btn btn-line2" data-act="bkLoad">元にもどす</button>')
+    +'</div>'
+    +'<div class="card"><h3>暗証番号</h3><button type="button" class="btn btn-line2" data-act="admPinChange">暗証番号を変える</button></div>'
+    +'<div class="card"><h3>データ</h3>'
+    +(adm.resetAsk
+      ?'<p>お金と記録を消して、最初からにします。お子さまの情報と暗証番号は残ります。いいですか？</p><div class="btnrow"><button type="button" class="btn btn-danger fill" data-act="admResetYes">消す</button><button type="button" class="btn btn-line2" data-act="admResetNo">やめる</button></div>'
+      :'<button type="button" class="btn btn-danger" data-act="admResetAsk">お金と記録を最初からにする</button>')
+    +'</div>';
+}
+function renderAdm(){
+  if(!adm.open)return;
+  var main=adm.step==='main';
+  var body=main?mainView():(adm.step==='forgot'?forgotView():pinView());
+  $('#adm').innerHTML='<div class="adm-in"><div class="adm-top"><h2 id="adm-t">管理画面</h2><button type="button" class="btn btn-line2" data-act="admClose">'+(main?'閉じてロック':'閉じる')+'</button></div>'+body+'</div>';
+  adm.shake=false;
+  if(adm.lastKey){var k=$('#adm [data-k="'+adm.lastKey+'"]');if(k&&!k.disabled)k.focus({preventScroll:true});}
+  if(locked())setTimeout(function(){if(adm.open&&adm.step!=='main')renderAdm();},1000);
+}
+function pinKey(k){
+  if(locked()||adm.step==='main'||adm.step==='forgot')return;
+  adm.lastKey=k;
+  if(k==='del')adm.buf=adm.buf.slice(0,-1);
+  else if(adm.buf.length<4){adm.buf+=k;adm.err='';}
+  renderAdm();
+  if(adm.buf.length===4)setTimeout(checkPin,150);
+}
+function checkPin(){
+  if(!adm.open||adm.buf.length!==4)return;
+  var b=adm.buf;adm.buf='';
+  if(adm.step==='pin'){
+    if(b===state.pin){adm.step='main';adm.fails=0;adm.err='';adm.lastKey=null;}
+    else{adm.fails++;adm.shake=true;adm.err='ちがいます';if(adm.fails>=5){adm.fails=0;adm.lockUntil=Date.now()+30000;try{localStorage.setItem('papamama-lock',String(adm.lockUntil));}catch(e){}}}
+  }else if(adm.step==='set1'){adm.first=b;adm.step='set2';adm.err='';}
+  else if(adm.step==='set2'){
+    if(b===adm.first){state.pin=b;adm.first='';adm.step='main';adm.lastKey=null;var ch=adm.change;adm.change=false;commit();toast(ch?'暗証番号を変えました。':'暗証番号を決めました。');}
+    else{adm.step='set1';adm.shake=true;adm.err='2回の番号がちがいました。もう一度決めてください';}
+  }
+  renderAdm();
+}
+var UNDO_K={in:1,out:1,dep:1,wd:1,buy:1,sell:1};
+function logLabel(e){
+  if(e.k==='in')return 'おこづかい '+yen(e.amt)+' を入れた';
+  if(e.k==='out')return '使った '+yen(e.amt);
+  if(e.k==='dep')return '銀行に預けた '+yen(e.amt);
+  if(e.k==='wd')return '銀行から引き出した '+yen(e.amt);
+  if(e.k==='buy')return CO[e.co].name+'に入れた '+yen(e.amt);
+  if(e.k==='sell')return CO[e.co].name+'から戻した '+yen(e.amt);
+  return '';
+}
+function undoHtml(){
+  var rows=state.log.slice(0,15).filter(function(e){return UNDO_K[e.k];}).slice(0,8);
+  var h='<div class="card"><h3>記録の取り消し</h3><p class="muted" style="font-size:15px">まちがえて入れた記録を取り消して、お金を元にもどします（ルーレット・利息・配当金は取り消せません）。</p>';
+  if(!rows.length)return h+'<p class="muted">取り消せる記録はありません。</p></div>';
+  h+='<div>';
+  rows.forEach(function(e){
+    var d=new Date(e.t),ts=(d.getMonth()+1)+'/'+d.getDate()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+    var ask=adm.undoT===e.t+'|'+e.k;
+    h+='<div class="undo"><span>'+logLabel(e)+'<br><span class="muted">'+ts+'</span></span>'
+      +(ask?'<span class="btnrow" style="flex-wrap:nowrap"><button type="button" class="btn btn-danger fill" data-act="undoYes">取り消す</button><button type="button" class="btn btn-line2" data-act="undoNo">やめる</button></span>'
+        :'<button type="button" class="btn btn-line2" data-act="undoAsk" data-t="'+e.t+'|'+e.k+'">取り消す</button>')+'</div>';
+  });
+  return h+'</div><p class="err" aria-live="polite">'+esc(adm.undoErr||'')+'</p></div>';
+}
+function doUndo(){
+  var key=adm.undoT,idx=-1;
+  for(var i=0;i<Math.min(15,state.log.length);i++){if(state.log[i].t+'|'+state.log[i].k===key){idx=i;break;}}
+  adm.undoT=null;
+  if(idx<0){adm.undoErr='その記録が見つかりません';return;}
+  var e=state.log[idx],a=e.amt,f=e.f||0,ok=true;
+  if(e.k==='in'){if(state.wallet<a)ok=false;else{state.wallet-=a;state.net-=a;}}
+  else if(e.k==='out'){state.wallet+=a;state.net+=a;}
+  else if(e.k==='dep'){if(state.bank<a)ok=false;else{state.bank-=a;takeFresh('bank',a);state.wallet+=a;}}
+  else if(e.k==='wd'){if(state.wallet<a)ok=false;else{state.wallet-=a;state.bank+=a;}}
+  else if(e.k==='buy'){if(state.bal[e.co]<a-f)ok=false;else{state.bal[e.co]-=a-f;takeFresh(e.co,a-f);state.cost[e.co]=Math.max(0,state.cost[e.co]-(e.c||a));if(e.co==='nisa'&&state.nisaY.y===new Date(e.t).getFullYear())state.nisaY.used=Math.max(0,state.nisaY.used-a);state.bank+=a;}}
+  else if(e.k==='sell'){var nt=a-f-(e.x||0);if(state.bank<nt)ok=false;else{state.bank-=nt;takeFresh('bank',nt);state.bal[e.co]+=a;state.cost[e.co]+=(e.c||0);}}
+  if(!ok){adm.undoErr='そのお金はもう動かされているので、取り消せません';return;}
+  adm.undoErr='';
+  var da=e.k==='in'?-a:e.k==='out'?a:(e.k==='buy'||e.k==='sell')?f+(e.x||0):0,dn=e.k==='in'?-a:e.k==='out'?a:0,em=monthKey(new Date(e.t));
+  state.hist.forEach(function(h){if(h.m>=em){h.a+=da;h.n+=dn;}});
+  state.log.splice(idx,1);
+  commit();toast('記録を取り消しました。');
+}
+function b64e(t){return btoa(unescape(encodeURIComponent(t)));}
+function b64d(t){return decodeURIComponent(escape(atob(t)));}
+function admMoney(kind){
+  var el=$('#admAmt'),n=parseInt((el&&el.value)||'',10),er=$('#admMoneyErr');
+  if(!(n>0)){if(er)er.textContent='金額を入れてください';return;}
+  if(kind==='out'&&n>state.wallet){if(er)er.textContent='おさいふには '+yen(state.wallet)+' しかありません';return;}
+  if(kind==='in'){state.wallet+=n;state.net+=n;}else{state.wallet-=n;state.net-=n;}
+  state.log.unshift({t:Date.now(),k:kind,co:'',amt:n,p:0,text:'',m:'',e:'',f:0});
+  commit();renderAdm();
+  toast(kind==='in'?'おさいふに '+yen(n)+' 入れました。':'おさいふから '+yen(n)+' 引きました。');
+}
+function admSave(){
+  var name=($('#cName').value||'').trim().slice(0,12),birth=$('#cBirth').value||'',sx=$('#adm input[name="sex"]:checked');
+  if(birth&&(!parseBirth(birth)||birth>todayYmd()||birth<'2000-01-01')){adm.err='生年月日を確かめてください';renderAdm();return;}
+  adm.err='';
+  state.child={name:name,birth:birth,sex:sx?sx.value:''};
+  commit();renderAdm();toast('保存しました。');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.dataset.act;
+  if(a==='open'){
+    if(b.dataset.mode==='roulette')openRoulette(b.dataset.co);
+    else openTicket(b.dataset.mode,b.dataset.co||'');
+  }
+  else if(a==='close')closeSlots();
+  else if(a==='tab')setTab(b.dataset.t);
+  else if(a==='scheme')toggleScheme();
+  else if(a==='help'){if(!popBusy){popQ.unshift({help:b.dataset.k});nextPop();}}
+  else if(a==='intro')openIntro();
+  else if(a==='introNext'){if(introStep<INTRO[HS()?'hs':'kid'].length-1){introStep++;renderIntro();}else closeIntro();}
+  else if(a==='introBack'){if(introStep>0){introStep--;renderIntro();}}
+  else if(a==='cview'){chartView=b.dataset.v;renderChart();}
+  else if(a==='tsOpen')openTs();
+  else if(a==='tsSave')saveTs();
+  else if(a==='tsChip'){var ta=$('#tsAmt');if(ta)ta.value=b.dataset.amt;}
+  else if(a==='openEv')openEv(b.dataset.ev);
+  else if(a==='popOk')closePop();
+  else if(a==='bmore'){showLocked=!showLocked;$('#badgeSec').innerHTML=badgeHtml();}
+  else if(a==='badge'){var id=b.dataset.id,x=ACH.filter(function(z){return z[0]===id;})[0];if(x&&!popBusy){delete newIds[id];b.classList.remove('new');popQ.unshift({view:x});nextPop();}}
+  else if(a==='pvEnd'){if(spinning)return;preview=null;closeSlots();render();toast('いつもの画面にもどりました。');}
+  else if(a==='adm')openAdm();
+  else if(a==='admClose')closeAdm();
+  else if(a==='k')pinKey(b.dataset.k);
+  else if(a==='admSave')admSave();
+  else if(a==='admLook'){var lk=$('#adm input[name="look"]:checked');var fz=$('#adm input[name="fs"]:checked');if(fz)state.cfg.fs=fz.value==='lg'?'lg':'md';if(lk){state.cfg.look=lk.value==='plain'?'plain':'pixel';commit();renderAdm();toast(PIX()?'ドット絵の見た目にしました。':'ふつうの見た目にしました。');}}
+  else if(a==='masc'){tipOff++;$('#mascBox').innerHTML=mascHtml(cur);var mb=$('#mascBox .masc');if(mb)mb.focus({preventScroll:true});}
+  else if(a==='admMode'){var mo=$('#adm input[name="mode"]:checked');if(mo){state.cfg.mode=mo.value==='hs'?'hs':'kid';cardsSig='';themeNow=null;closeSlots();commit();renderAdm();toast(HS()?'高校生モードにしました。':'中学生モードにしました。');}}
+  else if(a==='admAuto'){var av=parseInt(($('#autoAmt').value||'0').normalize('NFKC').replace(/[^0-9]/g,''),10)||0,dv=parseInt($('#autoDay').value,10)||1,nw=new Date();state.cfg.autoAmt=Math.min(100000,av);state.cfg.autoDay=dv;state.cfg.autoLast=nw.getDate()>=dv?monthKey(nw):monthKey(new Date(nw.getFullYear(),nw.getMonth()-1,1));commit();renderAdm();toast(av?'毎月'+dv+'日に '+yen(av)+' 入るようにしました。':'自動追加を止めました。');}
+  else if(a==='undoAsk'){adm.undoT=b.dataset.t;adm.undoErr='';renderAdm();}
+  else if(a==='undoNo'){adm.undoT=null;renderAdm();}
+  else if(a==='undoYes'){doUndo();renderAdm();}
+  else if(a==='bkMake'){adm.bk='PPM1:'+b64e(JSON.stringify(state));adm.bkErr='';renderAdm();try{navigator.clipboard.writeText(adm.bk).then(function(){toast('コピーしました。メモなどに保存してください。');},function(){toast('下の文字を長押しでコピーしてください。');});}catch(er){toast('下の文字を長押しでコピーしてください。');}}
+  else if(a==='bkLoad'){var raw=($('#bkIn').value||'').trim();adm.bkErr='';try{if(raw.indexOf('PPM1:')!==0)throw 0;var obj=JSON.parse(b64d(raw.slice(5)));if(!obj||typeof obj!=='object'||!obj.bal)throw 0;adm.bkData=obj;adm.bkAsk=true;}catch(er){adm.bkErr='バックアップの文字が正しくありません';}renderAdm();if(adm.bkAsk){var t2=$('#bkIn');if(t2)t2.value=raw;}}
+  else if(a==='bkNo'){adm.bkAsk=false;adm.bkData=null;renderAdm();}
+  else if(a==='bkYes'){if(adm.bkData){var keepPin=state.pin;state=norm(adm.bkData);cardsSig='';if(!state.pin)state.pin=keepPin;adm.bkData=null;adm.bkAsk=false;preview=null;themeNow=null;commit();renderAdm();toast('データを元にもどしました。');}}
+  else if(a==='rep')openRep();
+  else if(a==='repClose')closeRep();
+  else if(a==='repYear'){repY=parseInt(b.dataset.y,10);$('#rep').innerHTML=repHtml(repY);}
+  else if(a==='admIn')admMoney('in');
+  else if(a==='admOut')admMoney('out');
+  else if(a==='admChip'){var ia=$('#admAmt');if(ia){ia.value=b.dataset.amt;ia.focus({preventScroll:true});}var er0=$('#admMoneyErr');if(er0)er0.textContent='';}
+  else if(a==='admRules'){var rr=$('#adm input[name="rate"]:checked'),ff=$('#adm input[name="fee"]:checked');if(rr)state.cfg.rate=Number(rr.value);if(ff)state.cfg.fee=Number(ff.value);var nn=$('#adm input[name="news"]:checked');if(nn)state.cfg.news=nn.value==='1';commit();renderAdm();toast('ルールを保存しました。');}
+  else if(a==='admPinChange'){adm.change=true;adm.step='set1';adm.buf='';adm.err='';renderAdm();}
+  else if(a==='admForgot'){adm.step='forgot';adm.lastKey=null;renderAdm();}
+  else if(a==='admBack'){adm.change=false;adm.buf='';adm.err='';adm.step=state.pin&&adm.step==='forgot'?'pin':(state.pin?'main':'set1');renderAdm();}
+  else if(a==='admWipe'){state=blank();preview=null;commit();adm.step='set1';adm.buf='';adm.err='';renderAdm();toast('すべて消しました。新しい暗証番号を決めてください。');}
+  else if(a==='admResetAsk'){adm.resetAsk=true;renderAdm();}
+  else if(a==='admResetNo'){adm.resetAsk=false;renderAdm();}
+  else if(a==='admResetYes'){var keep={pin:state.pin,child:state.child,ev:state.ev,cfg:state.cfg};state=blank();state.pin=keep.pin;state.child=keep.child;state.ev=keep.ev;state.cfg=keep.cfg;state.bankDone=dueKey(new Date());adm.resetAsk=false;commit();renderAdm();toast('お金と記録を最初からにしました。');}
+  else if(a==='pv'){preview=b.dataset.ev;closeAdm();render();window.scrollTo({top:0,behavior:calm()?'auto':'smooth'});toast('プレビュー中です。「プレビューを終わる」で元にもどります。');}
+  else if(a==='chip')chip(b.dataset.amt);
+  else if(a==='confirm')confirmTicket();
+  else if(a==='spin')spin(b.dataset.real==='1');
+});
+document.addEventListener('input',function(e){
+  if(e.target&&(e.target.id==='tsAmt'||e.target.id==='rbP'||e.target.id==='rbM')){var r2=e.target.value,c2=r2.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,7);if(c2!==r2)e.target.value=c2;
+    if(e.target.id!=='tsAmt'){riboP=parseInt($('#rbP').value,10)||0;riboM=parseInt($('#rbM').value,10)||0;$('#rbOut').innerHTML=riboP>0&&riboM>0?riboOut():'<div class="rbout">金額を入れてください</div>';}}
+  if(e.target&&e.target.id==='autoAmt'){var r1=e.target.value,c1=r1.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,6);if(c1!==r1)e.target.value=c1;}
+  if(e.target&&e.target.id==='admAmt'){var r0=e.target.value,c0=r0.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,7);if(c0!==r0)e.target.value=c0;}
+  if(e.target&&e.target.id==='amt'){
+    var raw=e.target.value,clean=raw.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,7);
+    if(clean!==raw)e.target.value=clean;
+    checkAmt();
+  }
+});
+document.addEventListener('keydown',function(e){
+  if(popBusy&&e.key==='Escape'){closePop();return;}
+  if(introOpen&&e.key==='Escape'){closeIntro();return;}
+  if(!$('#rep').hidden&&e.key==='Escape'){closeRep();return;}
+  if(adm.open){
+    if(e.key==='Escape')closeAdm();
+    else if(adm.step!=='main'&&adm.step!=='forgot'&&/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key);}
+    else if(adm.step!=='main'&&adm.step!=='forgot'&&e.key==='Backspace'){e.preventDefault();pinKey('del');}
+    return;
+  }
+  if(e.key==='Escape'&&(ticket||rp)){closeSlots();}
+  else if(e.key==='Enter'&&ticket&&e.target&&e.target.id==='amt'){e.preventDefault();confirmTicket();}
+});
+setInterval(function(){
+  if(spinning||!cur)return;
+  if(new Date().toDateString()!==cur.day){
+    render();
+    tryInterest();
+    if(ticket)checkAmt();
+    if(rp){var inf=$('#rpInfo'),bt=$('#rpBtns');if(inf)inf.textContent=rpInfoHtml();if(bt)bt.innerHTML=rpBtnsHtml();}
+  }
+},60000);
+
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
+render();
+setTab(curTab,true);
+watchChart();
+checkClock();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkClock();});
+window.addEventListener('online',checkClock);
+setTimeout(function(){if(!state.cnt.intro&&!adm.open)openIntro();},500);
+setTimeout(checkAch,600);
+setTimeout(startInterest,4000);
+initDb();
+})();
+</script>
+
+</body></html>
