@@ -22,8 +22,8 @@
   --mama:#C42B83; --mama-soft:#FADFEE; --on-mama:#FFFFFF;
   --up:#12794A; --down:#C23A1B; --gold:#F2B430; --on-gold:#3A2800;
   --hero-bg:#16203A; --hero-fg:#FFFFFF; --hero-up:#6FE3A8; --hero-down:#FFA78F;
-  --w-pos:#12794A; --wt-pos:#FFFFFF; --w-neg:#C23A1B; --wt-neg:#FFFFFF;
-  --w-sp:#F2B430; --wt-sp:#3A2800; --w-spn:#4B2A7A; --wt-spn:#FFFFFF;
+  --w-pos:#9DD8B8; --wt-pos:#14402B; --w-neg:#F4B3A4; --wt-neg:#5A2114;
+  --w-sp:#F7D98A; --wt-sp:#4A3500; --w-spn:#C7B5EA; --wt-spn:#2E1A55;
   --focus:#1F5FD1;
   --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
 }
@@ -241,6 +241,7 @@ html[data-look="pixel"][data-sex="boy"] .card,html[data-look="pixel"][data-sex="
 .evb{grid-column:1/-1;display:grid;gap:10px}
 .ticket.evt{--c:var(--evc,var(--gold));--on:#fff}
 .seg-e0{fill:var(--e0)} .seg-e1{fill:var(--e1)} .seg-e2{fill:var(--e2)}
+.seg-g0{fill:#EDB22E} .seg-g1{fill:#FBE7AE} .wt-g0,.wt-g1{fill:#4A3300}
 .wt-e0{fill:var(--et0)} .wt-e1{fill:var(--et1)} .wt-e2{fill:var(--et2)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
 #fx i{position:absolute;top:-24px;animation:fall linear infinite}
@@ -604,14 +605,14 @@ var NEWS_DAY=15,DIV=1;
 function holdBonus(h){return h>=12?3:(h>=6?2:(h>=3?1:0));}
 function newBalance(bal,p){return Math.max(0,Math.round(bal*(1+p/100)));}
 var EVW={
-  bday:[{p:5},{p:10},{p:8},{p:20},{p:6},{p:15},{p:12},{p:30}],
-  xmas:[{p:5},{p:12},{p:7},{p:25},{p:10},{p:15},{p:8},{p:20}]
+  bday:[{p:10},{p:14},{p:12},{p:20},{p:11},{p:16},{p:13},{p:18}],
+  xmas:[{p:11},{p:15},{p:10},{p:18},{p:13},{p:20},{p:12},{p:16}]
 };
 var EVT2={
   bday:['お誕生日のお祝いが届いた！','おじいちゃん・おばあちゃんからお祝い！','パパとママからバースデーボーナス！','お友だちがお祝いしてくれた！'],
   xmas:['サンタさんからプレゼント！','トナカイが特別配達してくれた！','クリスマスセールが大成功！','雪の妖精がお金をふやしてくれた！']
 };
-var EVW_HS={bday:[{p:2},{p:4},{p:3},{p:6},{p:2},{p:5},{p:3},{p:4}],xmas:[{p:3},{p:2},{p:5},{p:4},{p:6},{p:2},{p:4},{p:3}]};
+var EVW_HS=EVW;
 function evw(t){return (typeof HS==='function'&&HS())?EVW_HS[t]:EVW[t];}
 function evResult(t,idx,r){var s=evw(t)[idx],l=EVT2[t];return {p:s.p,sp:false,idx:idx,text:l[Math.floor(r*l.length)%l.length]};}
 function parseBirth(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;return {y:+m[1],m:+m[2],d:+m[3]};}
@@ -636,6 +637,7 @@ function nextBday(child,now){
 function rnd(){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}catch(e){return Math.random();}}
 /*PURE-END*/
 
+var DEFN={papa:'パパ株式会社',mama:'ママ株式会社',food:'ばあば株式会社',fund:'パパママ・インデックス'};
 var CO={
   papa:{name:'パパ株式会社',ch:'パ',tag:'自動車メーカー・コツコツ堅実タイプ',risk:1,
     ico:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 19.5l2.6-6.6A3.2 3.2 0 0 1 9.6 10.8h12.8a3.2 3.2 0 0 1 3 2.1L28 19.5V24a1 1 0 0 1-1 1h-2.4a1 1 0 0 1-1-1v-1.2H8.4V24a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="currentColor"/><path d="M8.6 18l1.7-4.4a1 1 0 0 1 .9-.6h9.6a1 1 0 0 1 .9.6l1.7 4.4z" fill="var(--c)" opacity=".85"/><circle cx="8.8" cy="21" r="1.6" fill="var(--c)"/><circle cx="23.2" cy="21" r="1.6" fill="var(--c)"/></svg>'},
@@ -678,6 +680,9 @@ var HELP={
   news:['ニュース','毎月15日に、会社のうわさが届きます。良いニュースの会社はプラスが、悪いニュースの会社はマイナスが出やすくなります。でも、必ずそうなるわけではありません。'],
   grace:['ルーレットの期限','月末ルーレットは、月末の日から次の月の7日まで回せます。それを過ぎると、その月はお休み（お金は変わりません）。']
 };
+function applyNames(){var n=(state&&state.cfg&&state.cfg.names)||{};['papa','mama','food'].forEach(function(k){var v=n[k]||DEFN[k];CO[k].name=v;CO[k].ch=v.charAt(0);});CO.fund.name=n.fund||DEFN.fund;CO.nisa.name=CO.fund.name+'（NISA）';}
+function fxn(x){return String(x).replace(/パパママ・インデックス|パパ株式会社|ママ株式会社|ばあば株式会社/g,function(m){for(var k in DEFN)if(DEFN[k]===m)return CO[k].name;return m;});}
+function cleanName(v){return String(v||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,10);}
 function help(k){return '<button type="button" class="qm" data-act="help" data-k="'+k+'" aria-label="「'+HELP[k][0]+'」の説明">?</button>';}
 /* ---------- pixel sprites ---------- */
 var PXC={J:'#1E2433',A:'#8E96A8',a:'#5E6578',K:'#2B1D14',H:'#5A3420',h:'#8A5A36',S:'#FFD6B0',P:'#FF9A9A',N:'#3B57A0',n:'#263E7A',U:'#FFFFFF',R:'#E8414E',D:'#6B3F22',L:'#7FC8FF',G:'#F6C343',g:'#C9931F',W:'#FFFFFF',w:'#E9EEF5',C:'var(--c)',c:'var(--cs)',B:'#3B6CC8',Y:'#FFE08A',p:'#FFB3C7',m:'#9BD17A'};
@@ -784,6 +789,7 @@ function norm(s){
   b.cfg.mode=cf.mode==='hs'?'hs':'kid';
   b.cfg.look=cf.look==='plain'?'plain':'pixel';
   b.cfg.fs=cf.fs==='lg'?'lg':'md';
+  b.cfg.names={};if(cf.names&&typeof cf.names==='object')['papa','mama','food','fund'].forEach(function(k){var v=cleanName(cf.names[k]);if(v&&v!==DEFN[k])b.cfg.names[k]=v;});
   var ts=s.tsumi||{};b.tsumi={amt:Math.min(100000,Math.round(num(ts.amt))),day:Math.min(28,Math.max(1,Math.round(num(ts.day))||1)),acct:ts.acct==='fund'?'fund':'nisa',last:KEYRE.test(String(ts.last))?ts.last:''};
   if(s.nisaY&&/^\d{4}$/.test(String(s.nisaY.y)))b.nisaY={y:Number(s.nisaY.y),used:Math.round(num(s.nisaY.used))};
   b.cnt.newsHit=Math.round(num(s.cnt&&s.cnt.newsHit));
@@ -819,6 +825,7 @@ function recordHist(){
 function loadLocal(){try{var s=localStorage.getItem(LS);return s?JSON.parse(s):null;}catch(e){return null;}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 var state=norm(loadLocal()),bootUpd=state.updatedAt;
+applyNames();
 
 /* ---------- remote save (account) ---------- */
 var dbDoc=null,dbReady=false,dbShared=false,saving=false,pending=false,saveMode='local';
@@ -1056,12 +1063,12 @@ function particle(type,burst){
 }
 function buildFx(type){
   var fx=$('#fx');fx.innerHTML='';
-  if(!type||calm()||HS())return;
+  if(!type||calm())return;
   var n=type==='xmas'?26:20;
   for(var k=0;k<n;k++)fx.appendChild(particle(type,false));
 }
-function burst(){
-  if(calm()||HS())return;
+function burst(force){
+  if(calm()||(HS()&&!force))return;
   var fx=$('#fx'),list=[];
   for(var k=0;k<44;k++){var i=particle('bday',true);list.push(i);fx.appendChild(i);}
   setTimeout(function(){list.forEach(function(i){if(i.parentNode)i.parentNode.removeChild(i);});},5200);
@@ -1186,7 +1193,7 @@ function fundHtml(d){
 function tsHtml(){
   var ts=state.tsumi,days='';for(var i=1;i<=28;i++)days+='<option value="'+i+'"'+(ts.day===i?' selected':'')+'>毎月'+i+'日</option>';
   return '<div class="ticket fund" role="group" aria-labelledby="ts-title"><h3 id="ts-title">つみたて設定</h3>'
-    +'<p class="info">毎月決まった日に、銀行のお金で「パパママ・インデックス」を自動で買います。手数料はかかりません。その日を過ぎてアプリを開いたときに買います。</p>'
+    +'<p class="info">毎月決まった日に、銀行のお金で「'+CO.fund.name+'」を自動で買います。手数料はかかりません。その日を過ぎてアプリを開いたときに買います。</p>'
     +'<div class="fld"><label for="tsAmt">毎月の金額（0で止める）</label><input id="tsAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="'+(ts.amt||'')+'"></div>'
     +'<div class="chips">'+[500,1000,2000].map(function(a){return '<button type="button" class="chip" data-act="tsChip" data-amt="'+a+'">'+nf.format(a)+'</button>';}).join('')+'</div>'
     +'<div class="fld"><label for="tsDay">買う日</label><select id="tsDay">'+days+'</select></div>'
@@ -1341,7 +1348,7 @@ function oddsHtml(){
   h+='<li>しめきり：月末の2日前。それより後に入れたお金は、次の月のルーレット・利息から対象</li>';
   h+='<li>パパママ新聞：毎月'+NEWS_DAY+'日に会社ごとに1つ（よい・わるいは半々）。その月のルーレットで、よい知らせならプラスのマス、わるい知らせならマイナスのマスに2倍止まりやすくなります'+(state.cfg.news?'':'（いまはオフ）')+'</li>';
   h+='<li>配当金：'+Object.keys(DIVR).filter(function(k){return activeKeys().indexOf(k)>=0;}).map(function(k){return CO[k].name+' 毎月 +'+DIVR[k]+'%';}).join('、')+'（しめきりまでに入れていた分に、月末に自動。じいじ銀行に入る。1円未満は切り捨て）</li>';
-  if(showFund())h+='<li>パパママ・インデックス：毎月末、3社のルーレットを自動で1回ずつ引き、その平均で値動き。手数料なし</li>';
+  if(showFund())h+='<li>'+CO.fund.name+'：毎月末、3社のルーレットを自動で1回ずつ引き、その平均で値動き。手数料なし</li>';
   if(HS())h+='<li>税金：売ったときのもうけ・配当金・利息に'+TAX+'%（本物は20.315%）。NISA口座は税金なし。こどもNISAで使える金額：年'+yen(NISA_Y)+'・生涯'+yen(NISA_ALL)+'（本物の100分の1）</li>';
   h+='<li>月末ルーレットは、月末の日から次の月の7日までにまわさないとお休み</li>';
   h+='<li>お誕生日スペシャル：'+evw('bday').map(function(s){return pctS(s.p);}).join('、')+'（当日と次の日のうち1回）</li>';
@@ -1431,7 +1438,7 @@ function introPic(k){
 function renderIntro(){
   var L=INTRO[HS()?'hs':'kid'],c=L[introStep],dots='';
   for(var i=0;i<L.length;i++)dots+='<i'+(i===introStep?' class="on"':'')+'></i>';
-  $('#intro').innerHTML='<div class="popc introc"><span class="step">ステップ '+(introStep+1)+' / '+L.length+'</span>'+introPic(c[2])+'<h2 id="intro-t">'+c[0]+'</h2><p>'+c[1]+'</p><div class="idots" aria-hidden="true">'+dots+'</div>'
+  $('#intro').innerHTML='<div class="popc introc"><span class="step">ステップ '+(introStep+1)+' / '+L.length+'</span>'+introPic(c[2])+'<h2 id="intro-t">'+fxn(c[0])+'</h2><p>'+fxn(c[1])+'</p><div class="idots" aria-hidden="true">'+dots+'</div>'
     +'<div class="ibtns"><button type="button" class="btn btn-line2" data-act="introBack"'+(introStep?'':' disabled')+'>もどる</button><button type="button" class="btn btn-gold" data-act="introNext">'+(introStep<L.length-1?'つぎへ':'はじめる')+'</button></div></div>';
   var b=$('#intro [data-act="introNext"]');if(b)b.focus({preventScroll:true});
 }
@@ -1452,6 +1459,7 @@ function renderChart(){
   if(chartView==='asset')drawChart();
 }
 function render(){
+  applyNames();
   if(ensureNews(new Date())){state.updatedAt=Date.now();saveLocal();pushRemote();}
   cur=derive();
   var wd=['日','月','火','水','木','金','土'],n=cur.now;
@@ -1685,14 +1693,14 @@ function nextPop(){
   popBusy=true;
   var q=popQ.shift(),el=$('#pop'),h;
   if(q.help){
-    var hp=HELP[q.help];h='<div class="popc"><div class="pk">ことばの説明</div><h2 id="pop-t">'+hp[0]+'</h2><p class="ptxt">'+hp[1]+'</p>';
+    var hp=HELP[q.help];h='<div class="popc"><div class="pk">ことばの説明</div><h2 id="pop-t">'+fxn(hp[0])+'</h2><p class="ptxt">'+fxn(hp[1])+'</p>';
   }else if(q.many){
     h='<div class="popc hot"><div class="pk">バッジゲット！</div><div class="popm go">'+medalSvg('g',false)+'</div><h2 id="pop-t">'+q.many.length+'個のバッジをゲット！</h2><p>'+q.many.map(function(x){return x[1];}).join('、')+'</p>';
   }else if(q.one){
-    var x=q.one;h='<div class="popc hot"><div class="pk">バッジゲット！</div><div class="popm go">'+medalSvg(x[3],false)+'</div><h2 id="pop-t">'+x[1]+'</h2><p>'+x[2]+'</p>';
+    var x=q.one;h='<div class="popc hot"><div class="pk">バッジゲット！</div><div class="popm go">'+medalSvg(x[3],false)+'</div><h2 id="pop-t">'+x[1]+'</h2><p>'+fxn(x[2])+'</p>';
   }else{
     var y=q.view,on=!!state.ach[y[0]];
-    h='<div class="popc"><div class="pk">'+(on?'ゲット済み・'+(function(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate();})(state.ach[y[0]]):'まだのバッジ')+'</div><div class="popm">'+medalSvg(y[3],!on)+'</div><h2 id="pop-t">'+y[1]+'</h2><p>'+(on?'':'条件：')+y[2]+'</p>';
+    h='<div class="popc"><div class="pk">'+(on?'ゲット済み・'+(function(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate();})(state.ach[y[0]]):'まだのバッジ')+'</div><div class="popm">'+medalSvg(y[3],!on)+'</div><h2 id="pop-t">'+y[1]+'</h2><p>'+(on?'':'条件：')+fxn(y[2])+'</p>';
   }
   el.innerHTML=h+'<button type="button" class="btn btn-gold" data-act="popOk">'+(q.view||q.help?'閉じる':'やったね！')+'</button></div>';
   el.hidden=false;
@@ -1837,7 +1845,7 @@ function wheelSvg(list,isEv){
   function P(r,a){var t=a*Math.PI/180;return [(r*Math.sin(t)).toFixed(2),(-r*Math.cos(t)).toFixed(2)];}
   list.forEach(function(s,i){
     var a0=i*step,a1=a0+step,p0=P(R,a0),p1=P(R,a1);
-    var kind=isEv?'e'+(i%3):(s.s?(s.p>0?'sp':'spn'):(s.p>0?'pos':'neg'));
+    var kind=isEv?'g'+(i%2):(s.s?(s.p>0?'sp':'spn'):(s.p>0?'pos':'neg'));
     out+='<path class="seg-'+kind+'" d="M0 0L'+p0[0]+' '+p0[1]+'A'+R+' '+R+' 0 0 1 '+p1[0]+' '+p1[1]+'Z" stroke="var(--surface)" stroke-width="2"/>';
     var c=a0+step/2,rt=(c>90&&c<270)?c+180:c;
     var tp=P(s.s?54:62,c);
@@ -1983,7 +1991,7 @@ function spin(real){
     if(real)render();
     var b2=$('#rpRes');if(b2)b2.innerHTML=resultHtml(res,real,delta,bp);
     if(rp){var inf=$('#rpInfo'),bt=$('#rpBtns');if(inf)inf.textContent=rpInfoHtml();if(bt)bt.innerHTML=rpBtnsHtml();}
-    if(isEv)burst();
+    if(isEv)burst(true);
     checkAch();
   },quick?50:5200);
 }
@@ -2033,7 +2041,7 @@ function mainView(){
   return '<div class="card"><h3>モード</h3><div class="rcs">'
     +'<label class="rc"><input type="radio" name="mode" value="kid"'+(HS()?'':' checked')+'><span>中学生モード</span></label>'
     +'<label class="rc"><input type="radio" name="mode" value="hs"'+(HS()?' checked':'')+'><span>高校生モード</span></label></div>'
-    +'<p class="muted" style="font-size:15px">高校生モード：見た目が大人っぽくなり、演出がひかえめに（専門用語は使わず、やさしい言葉のまま）。投資先がばあば株式会社と投資信託の2つ増え、利益への税金（20%）とこどもNISA（非課税）が加わります。お金・記録・バッジはそのまま引き継ぎます。</p>'
+    +'<p class="muted" style="font-size:15px">'+fxn('高校生モード：見た目が大人っぽくなり、ふだんの演出がひかえめに（お誕生日・クリスマスは中学生モードと同じ演出。専門用語は使わず、やさしい言葉のまま）。投資先がばあば株式会社と投資信託の2つ増え、利益への税金（20%）とこどもNISA（非課税）が加わります。お金・記録・バッジはそのまま引き継ぎます。')+'</p>'
     +'<button type="button" class="btn btn-solid papa" data-act="admMode">モードを保存する</button></div>'
     +'<div class="card"><h3>見た目</h3><div class="rcs">'
     +'<label class="rc"><input type="radio" name="look" value="pixel"'+(PIX()?' checked':'')+'><span>ドット絵（マネミ・マネオあり）</span></label>'
@@ -2063,6 +2071,7 @@ function mainView(){
     +'<div class="fld"><label for="autoDay">入れる日</label><select id="autoDay">'+Array.apply(null,Array(28)).map(function(_,i){return '<option value="'+(i+1)+'"'+(state.cfg.autoDay===i+1?' selected':'')+'>毎月'+(i+1)+'日</option>';}).join('')+'</select></div>'
     +'<p class="muted" style="font-size:15px">'+(state.cfg.autoAmt>0?'いまの設定：毎月'+state.cfg.autoDay+'日に '+yen(state.cfg.autoAmt)+'。アプリを開いたときに、その日を過ぎていれば入ります。':'いまは自動で入れていません。')+'</p>'
     +'<button type="button" class="btn btn-solid papa" data-act="admAuto">自動追加を保存する</button></div>'
+    +'<div class="card"><h3>会社・投資信託の名前</h3>'+'<p class="muted" style="font-size:15px">好きな名前に変えられます（10文字まで）。何の会社か（自動車・化粧品・お菓子）や、ルーレット・ニュースの内容はそのままです。NISAで買ったときは、名前のうしろに「（NISA）」がつきます。</p>'+[['papa','自動車の会社'],['mama','化粧品の会社'],['food','お菓子の会社（高校生モードで登場）'],['fund','投資信託・NISA（高校生モードで登場）']].map(function(x){return '<div class="fld"><label for="cn-'+x[0]+'">'+x[1]+'</label><input id="cn-'+x[0]+'" type="text" maxlength="10" autocomplete="off" placeholder="'+DEFN[x[0]]+'" value="'+esc(CO[x[0]].name)+'"></div>';}).join('')+'<div class="btnrow"><button type="button" class="btn btn-solid papa" data-act="admNames">名前を保存する</button><button type="button" class="btn btn-line2" data-act="admNamesReset">元の名前にもどす</button></div></div>'
     +'<div class="card"><h3>ゲームのルール</h3>'
     +'<fieldset class="fld"><legend>じいじ銀行の利息（1か月あたり）</legend><div class="rcs">'+[0,0.5,1].map(function(v){return '<label class="rc"><input type="radio" name="rate" value="'+v+'"'+(state.cfg.rate===v?' checked':'')+'><span>'+v+'%</span></label>';}).join('')+'</div></fieldset>'
     +'<fieldset class="fld"><legend>会社に入れる・戻すときの手数料</legend><div class="rcs">'+[0,1,2].map(function(v){return '<label class="rc"><input type="radio" name="fee" value="'+v+'"'+(state.cfg.fee===v?' checked':'')+'><span>'+(v?v+'%':'なし')+'</span></label>';}).join('')+'</div></fieldset>'
@@ -2205,6 +2214,7 @@ document.addEventListener('click',function(e){
   else if(a==='admClose')closeAdm();
   else if(a==='k')pinKey(b.dataset.k);
   else if(a==='admSave')admSave();
+  else if(a==='admNames'||a==='admNamesReset'){var nn={};['papa','mama','food','fund'].forEach(function(k){var el=$('#cn-'+k),v=a==='admNames'&&el?cleanName(el.value):'';if(v&&v!==DEFN[k])nn[k]=v;});state.cfg.names=nn;cardsSig='';commit();renderAdm();toast(a==='admNames'?'会社の名前を保存しました。':'元の名前にもどしました。');}
   else if(a==='admLook'){var lk=$('#adm input[name="look"]:checked');var fz=$('#adm input[name="fs"]:checked');if(fz)state.cfg.fs=fz.value==='lg'?'lg':'md';if(lk){state.cfg.look=lk.value==='plain'?'plain':'pixel';commit();renderAdm();toast(PIX()?'ドット絵の見た目にしました。':'ふつうの見た目にしました。');}}
   else if(a==='masc'){tipOff++;$('#mascBox').innerHTML=mascHtml(cur);var mb=$('#mascBox .masc');if(mb)mb.focus({preventScroll:true});}
   else if(a==='admMode'){var mo=$('#adm input[name="mode"]:checked');if(mo){state.cfg.mode=mo.value==='hs'?'hs':'kid';cardsSig='';themeNow=null;closeSlots();commit();renderAdm();toast(HS()?'高校生モードにしました。':'中学生モードにしました。');}}
