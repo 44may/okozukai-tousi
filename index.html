@@ -648,7 +648,8 @@ function nextBday(child,now){
 function rnd(){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}catch(e){return Math.random();}}
 /*PURE-END*/
 
-var DEFN={papa:'パパ株式会社',mama:'ママ株式会社',food:'ばあば株式会社',fund:'パパママ・インデックス'};
+var DEFN={papa:'パパ株式会社',mama:'ママ株式会社',food:'ばあば株式会社',fund:'パパママ・インデックス',bank:'じ'+'いじ銀行'};
+function BK(){return (typeof state!=='undefined'&&state&&state.cfg&&state.cfg.names&&state.cfg.names.bank)||DEFN.bank;}
 var CO={
   papa:{name:'パパ株式会社',ch:'パ',tag:'自動車メーカー・コツコツ堅実タイプ',risk:1,
     ico:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 19.5l2.6-6.6A3.2 3.2 0 0 1 9.6 10.8h12.8a3.2 3.2 0 0 1 3 2.1L28 19.5V24a1 1 0 0 1-1 1h-2.4a1 1 0 0 1-1-1v-1.2H8.4V24a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="currentColor"/><path d="M8.6 18l1.7-4.4a1 1 0 0 1 .9-.6h9.6a1 1 0 0 1 .9.6l1.7 4.4z" fill="var(--c)" opacity=".85"/><circle cx="8.8" cy="21" r="1.6" fill="var(--c)"/><circle cx="23.2" cy="21" r="1.6" fill="var(--c)"/></svg>'},
@@ -692,7 +693,7 @@ var HELP={
   grace:['ルーレットの期限','月末ルーレットは、月末の日から次の月の7日まで回せます。それを過ぎると、その月はお休み（お金は変わりません）。']
 };
 function applyNames(){var n=(state&&state.cfg&&state.cfg.names)||{};['papa','mama','food'].forEach(function(k){var v=n[k]||DEFN[k];CO[k].name=v;CO[k].ch=v.charAt(0);});CO.fund.name=n.fund||DEFN.fund;CO.nisa.name=CO.fund.name+'（NISA）';}
-function fxn(x){return String(x).replace(/パパママ・インデックス|パパ株式会社|ママ株式会社|ばあば株式会社/g,function(m){for(var k in DEFN)if(DEFN[k]===m)return CO[k].name;return m;});}
+function fxn(x){return String(x).replace(/パパママ・インデックス|パパ株式会社|ママ株式会社|ばあば株式会社|じいじ銀行/g,function(m){if(m===DEFN.bank)return BK();for(var k in DEFN)if(DEFN[k]===m)return CO[k].name;return m;});}
 function cleanName(v){return String(v||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,10);}
 function help(k){return '<button type="button" class="qm" data-act="help" data-k="'+k+'" aria-label="「'+HELP[k][0]+'」の説明">?</button>';}
 /* ---------- pixel sprites ---------- */
@@ -753,7 +754,7 @@ function mascState(d){
   var dd=deadlineDay(d.now)-d.now.getDate();
   if(dd>=0&&dd<=2&&invested()+state.bank>0)return ['wow',(dd?'締め切りまであと'+dd+'日！':'今日が締め切り！')+t('入れるなら今のうちだよ。','買うなら今のうち。')];
   if(d.now.getDate()===NEWS_DAY&&state.cfg.news)return ['happy',t('パパママ新聞が届いたよ！会社のうわさを読んでみよう。','経済新聞が届いたよ。会社のニュースをチェック！')];
-  if(state.wallet>0&&state.bank===0&&invested()===0)return ['normal',t('まずは「投資」で、おさいふのお金をじいじ銀行に預けよう！','まずは財布のお金を銀行に預けよう。投資はそこからだよ。')];
+  if(state.wallet>0&&state.bank===0&&invested()===0)return ['normal',t('まずは「投資」で、おさいふのお金を'+BK()+'に預けよう！','まずは財布のお金を銀行に預けよう。投資はそこからだよ。')];
   var L=TIPS[HS()?'hs':'kid'],i=(d.now.getDate()+tipOff)%L.length;
   return ['normal',L[i]];
 }
@@ -813,7 +814,7 @@ function norm(s){
   b.cfg.mode=cf.mode==='hs'?'hs':'kid';
   b.cfg.look=cf.look==='plain'?'plain':'pixel';
   b.cfg.fs=cf.fs==='lg'?'lg':'md';
-  b.cfg.names={};if(cf.names&&typeof cf.names==='object')['papa','mama','food','fund'].forEach(function(k){var v=cleanName(cf.names[k]);if(v&&v!==DEFN[k])b.cfg.names[k]=v;});
+  b.cfg.names={};if(cf.names&&typeof cf.names==='object')['papa','mama','food','fund','bank'].forEach(function(k){var v=cleanName(cf.names[k]);if(v&&v!==DEFN[k])b.cfg.names[k]=v;});
   var ts=s.tsumi||{};b.tsumi={amt:Math.min(100000,Math.round(num(ts.amt))),day:Math.min(28,Math.max(1,Math.round(num(ts.day))||1)),acct:ts.acct==='fund'?'fund':'nisa',last:KEYRE.test(String(ts.last))?ts.last:''};
   if(s.nisaY&&/^\d{4}$/.test(String(s.nisaY.y)))b.nisaY={y:Number(s.nisaY.y),used:Math.round(num(s.nisaY.used))};
   b.cnt.newsHit=Math.round(num(s.cnt&&s.cnt.newsHit));
@@ -1024,7 +1025,7 @@ function tryInterest(){
   commit();
   var msg=[];
   if(au>0)msg.push(t('おこづかい '+yen(au)+' がおさいふに入りました！','おこづかい '+yen(au)+' が入りました'));
-  if(r.total>0)msg.push(t('じいじ銀行の利息 ','銀行の利息（税金を引いた後） ')+yen(r.total));
+  if(r.total>0)msg.push(t(''+BK()+'の利息 ','銀行の利息（税金を引いた後） ')+yen(r.total));
   if(r.div>0)msg.push(t('配当金 ','配当金（税金を引いた後） ')+yen(r.div));
   if(r.fp!=null)msg.push(t('インデックス ','投資信託 ')+pctS(r.fp));
   if(ts&&ts.bought>0)msg.push('つみたてで投資信託を '+yen(ts.bought)+' 買いました');
@@ -1146,7 +1147,7 @@ function heroHtml(d){
   return '<div class="coin" aria-hidden="true">¥</div>'
     +'<h2 class="lbl" id="h-assets">'+t('いまの資産','資産の合計')+'</h2>'
     +'<div class="big">'+yen(d.assets)+'</div>'
-    +(first?'<p class="hint">'+t('パパ・ママにおこづかいをおさいふに入れてもらったら、じいじ銀行に預けよう。投資できるのは、銀行のお金だけです。増えるか減るかは、月末のルーレットで決まります。','財布のお金を銀行に預け、銀行のお金で株や投資信託を買います。株の値段は毎月末のルーレットで動きます。')+'</p>':'')
+    +(first?'<p class="hint">'+t('パパ・ママにおこづかいをおさいふに入れてもらったら、'+BK()+'に預けよう。投資できるのは、銀行のお金だけです。増えるか減るかは、月末のルーレットで決まります。','財布のお金を銀行に預け、銀行のお金で株や投資信託を買います。株の値段は毎月末のルーレットで動きます。')+'</p>':'')
     +'<div class="stats">'
     +'<div class="stat"><span class="k">'+t('おさいふ','財布')+'</span><span class="v">'+yen(state.wallet)+'</span></div>'
     +'<div class="stat"><span class="k">'+t('銀行','銀行')+'</span><span class="v">'+yen(state.bank)+'</span></div>'
@@ -1166,7 +1167,7 @@ function bankHtml(d){
   var bIco=coIco('bank');
   for(var i=0;i<state.log.length;i++)if(state.log[i].k==='int'){li=state.log[i];break;}
   var pips='';for(var j=1;j<=5;j++)pips+='<span class="pip"></span>';
-  return '<div class="co-head"><span class="badge" aria-hidden="true">'+bIco+'</span><div><h3 id="n-bank">'+t('じいじ銀行','じいじ銀行')+'</h3><p class="tag">'+t('ぜったいに減らない・ここから投資できる','預けたお金は減らない・ここから投資できる')+'</p></div></div>'
+  return '<div class="co-head"><span class="badge" aria-hidden="true">'+bIco+'</span><div><h3 id="n-bank">'+t(BK(),BK())+'</h3><p class="tag">'+t('ぜったいに減らない・ここから投資できる','預けたお金は減らない・ここから投資できる')+'</p></div></div>'
     +'<div class="risk"><span>'+t('ハラハラ度','リスク')+help('risk')+'</span><span class="pips" role="img" aria-label="5段階の0">'+pips+'</span></div>'
     +'<div class="bal"><span class="k">'+t('預けているお金','預けているお金')+'</span><span class="v">'+yen(b)+'</span><span class="last">'+t('利息：毎月 +'+state.cfg.rate+'%（月末に自動でつく）','利息：月 +'+state.cfg.rate+'%（月末に、税金20%を引いて入る）')+(li?'・前回 '+(li.m?monthNum(li.m)+'月分 ':'')+'+'+yen(li.amt):'')+help('int')+'</span></div>'
     +freshNote('bank',d.now)
@@ -1180,7 +1181,7 @@ function divHtml(k){
   var r=DIVR[k];
   if(!r)return '<p class="dnote">'+t('配当金：なし（'+CO[k].div+'）','配当金なし（'+CO[k].div+'）')+help('div')+'</p>';
   var l=null;for(var i=0;i<state.log.length;i++)if(state.log[i].k==='div'&&state.log[i].co===k){l=state.log[i];break;}
-  return '<p class="dnote">'+t('配当金：毎月 +'+r+'%（月末にじいじ銀行へ）','配当金：月 '+r+'%（税金を引いて、月末に銀行へ）')+(l?'・前回 '+(l.m?monthNum(l.m)+'月分 ':'')+'+'+yen(l.amt):'')+help('div')+'</p>';
+  return '<p class="dnote">'+t('配当金：毎月 +'+r+'%（月末に'+BK()+'へ）','配当金：月 '+r+'%（税金を引いて、月末に銀行へ）')+(l?'・前回 '+(l.m?monthNum(l.m)+'月分 ':'')+'+'+yen(l.amt):'')+help('div')+'</p>';
 }
 function plHtml(k){
   if(!HS())return '';
@@ -1346,12 +1347,12 @@ function logHtml(){
     else if(e.k==='out'){tx=t('使った','使った');am='<span class="down">−'+yen(e.amt)+'</span>';}
     else if(e.k==='buy'){tx=CO[e.co].name+t('に入れた',' を買った')+(e.f?'（手数料 '+yen(e.f)+'）':'');am=yen(e.amt);}
     else if(e.k==='sell'){tx=CO[e.co].name+t('から戻した',' を売った')+(e.f||e.x?'（'+(e.f?'手数料 '+yen(e.f):'')+(e.f&&e.x?'・':'')+(e.x?'税 '+yen(e.x):'')+'）':'');am=yen(e.amt);}
-    else if(e.k==='dep'){tx=t('じいじ銀行に預けた','銀行に預けた');am=yen(e.amt);}
-    else if(e.k==='wd'){tx=t('じいじ銀行から引き出した','銀行から引き出した');am=yen(e.amt);}
+    else if(e.k==='dep'){tx=t(''+BK()+'に預けた','銀行に預けた');am=yen(e.amt);}
+    else if(e.k==='wd'){tx=t(''+BK()+'から引き出した','銀行から引き出した');am=yen(e.amt);}
     else if(e.k==='div'){tx=CO[e.co].name+'の配当金'+(e.m?'（'+monthNum(e.m)+'月分）':'')+(e.x?'（税 '+yen(e.x)+' を引いた後）':'')+' → 銀行';am='<span class="up">+'+yen(e.amt)+'</span>';}
     else if(e.k==='fund'){tx=CO[e.co].name+' '+(e.m?monthNum(e.m)+'月 ':'')+pctS(e.p);am=e.amt>0?'<span class="up">+'+yen(e.amt)+'</span>':(e.amt<0?'<span class="down">−'+absYen(e.amt)+'</span>':'±¥0');}
     else if(e.k==='in'&&e.text==='auto'){}
-    else if(e.k==='int'){tx=t('じいじ銀行の利息','銀行の利息')+(e.m?'（'+monthNum(e.m)+'月分）':'')+(e.x?'（税 '+yen(e.x)+' を引いた後）':'');am='<span class="up">+'+yen(e.amt)+'</span>';}
+    else if(e.k==='int'){tx=t(''+BK()+'の利息','銀行の利息')+(e.m?'（'+monthNum(e.m)+'月分）':'')+(e.x?'（税 '+yen(e.x)+' を引いた後）':'');am='<span class="up">+'+yen(e.amt)+'</span>';}
     else{
       tx=e.k==='ev'?(e.e==='xmas'?'クリスマス':'お誕生日')+'スペシャルルーレット '+pctS(e.p)+'：'+esc(e.text)
         :CO[e.co].name+' '+(e.m?monthNum(e.m)+'月分':'')+'ルーレット '+pctS(e.p)+'：'+esc(e.text);
@@ -1368,10 +1369,10 @@ function oddsHtml(){
     h+='<li>'+CO[k].name+'：'+parts.join('、')+'（平均 '+(sum/WHEEL[k].length>=0?'+':'−')+Math.abs(sum/WHEEL[k].length).toFixed(1)+'%／月）</li>';
   });
   h+='<li>手数料：会社に入れる・戻すたびに '+state.cfg.fee+'%（1円未満は切り上げ）</li>';
-  h+='<li>じいじ銀行：毎月 +'+state.cfg.rate+'%（しめきりまでに預けた分に、月末に自動。1円未満は切り捨て）</li>';
+  h+='<li>'+BK()+'：毎月 +'+state.cfg.rate+'%（しめきりまでに預けた分に、月末に自動。1円未満は切り捨て）</li>';
   h+='<li>しめきり：月末の2日前。それより後に入れたお金は、次の月のルーレット・利息から対象</li>';
   h+='<li>パパママ新聞：毎月'+NEWS_DAY+'日に会社ごとに1つ（よい・わるいは半々）。その月のルーレットで、よい知らせならプラスのマス、わるい知らせならマイナスのマスに2倍止まりやすくなります'+(state.cfg.news?'':'（いまはオフ）')+'</li>';
-  h+='<li>配当金：'+Object.keys(DIVR).filter(function(k){return activeKeys().indexOf(k)>=0;}).map(function(k){return CO[k].name+' 毎月 +'+DIVR[k]+'%';}).join('、')+'（しめきりまでに入れていた分に、月末に自動。じいじ銀行に入る。1円未満は切り捨て）</li>';
+  h+='<li>配当金：'+Object.keys(DIVR).filter(function(k){return activeKeys().indexOf(k)>=0;}).map(function(k){return CO[k].name+' 毎月 +'+DIVR[k]+'%';}).join('、')+'（しめきりまでに入れていた分に、月末に自動。'+BK()+'に入る。1円未満は切り捨て）</li>';
   if(showFund())h+='<li>'+CO.fund.name+'：毎月末、3社のルーレットを自動で1回ずつ引き、その平均で値動き。手数料なし</li>';
   if(HS())h+='<li>税金：売ったときのもうけ・配当金・利息に'+TAX+'%（本物は20.315%）。NISA口座は税金なし。こどもNISAで使える金額：年'+yen(NISA_Y)+'・生涯'+yen(NISA_ALL)+'（本物の100分の1）</li>';
   h+='<li>月末ルーレットは、月末の日から次の月の7日までにまわさないとお休み</li>';
@@ -1392,11 +1393,11 @@ function rulesHtml(){
     'パパママ経済新聞（毎月15日）：良いニュースの会社はプラス、悪いニュースの会社はマイナスが2倍出やすくなります。',
     'ルーレットの練習は何度でもできます（お金は変わりません）。',
     '本番のルーレット・利息・配当金・つみたて・おこづかいの自動追加は、インターネットにつながっていて、端末の時刻が正しいときだけ動きます。'].map(function(x){return '<li>'+x+'</li>';}).join('');
-  return ['お金の流れは「おこづかい → おさいふ → じいじ銀行 → 会社」。会社に投資できるのは、じいじ銀行に預けたお金だけです。',
-    '会社から「戻す」と、お金はじいじ銀行に戻ります。おさいふで使うときは、銀行から「引き出す」をしよう。',
+  return ['お金の流れは「おこづかい → おさいふ → '+BK()+' → 会社」。会社に投資できるのは、'+BK()+'に預けたお金だけです。',
+    '会社から「戻す」と、お金は'+BK()+'に戻ります。おさいふで使うときは、銀行から「引き出す」をしよう。',
     'おこづかいを入れるのと、使った分を引くのは、パパ・ママが管理画面からします。',
     state.cfg.fee?'会社に入れる・戻すときは、手数料が'+state.cfg.fee+'%かかります（例：¥1,000なら¥'+feeOf(1000)+'）。何度も出し入れすると、そのぶん減ります。':'いまは手数料なしで、会社に入れたり戻したりできます。',
-    'じいじ銀行に預けたお金は、ぜったいに減りません。月末に利息（毎月+'+state.cfg.rate+'%）が自動でつきます。出し入れの手数料はかかりません。',
+    ''+BK()+'に預けたお金は、ぜったいに減りません。月末に利息（毎月+'+state.cfg.rate+'%）が自動でつきます。出し入れの手数料はかかりません。',
     'お金が増えたり減ったりするのは、月末のルーレットだけ。会社ごとに月1回まわせます。',
     '月末の日から1週間（次の月の7日まで）まわせます。それを過ぎると、その月のルーレットはお休み（お金は変わりません）。',
     'ルーレットの対象は、月末の2日前（しめきり）までに会社に入れたお金です。しめきりのあとに入れたお金は、次の月のルーレットから対象になります。本物の株の「権利付最終日」と同じ考え方です。',
@@ -1405,7 +1406,7 @@ function rulesHtml(){
     '本番のルーレットや利息は、インターネットにつながっていて、スマホの時計が正しいときだけ動きます。',
     'パパ株式会社は自動車メーカー。大きくて歴史のある会社なので、増減は小さめでコツコツ。ママ株式会社は化粧品メーカー。流行で売れ行きが大きく変わるので、増減が大きいハイリスク・ハイリターンです。',
     '両方に分けて入れると、ハラハラが少し減ります。',
-    'パパ株式会社は、毎月の月末に「配当金」を出します（しめきりまでに入れていたお金の1%）。配当金はじいじ銀行に入ります。ママ株式会社は、もうけを新しい化粧品づくりに使うので、配当金はありません。',
+    'パパ株式会社は、毎月の月末に「配当金」を出します（しめきりまでに入れていたお金の1%）。配当金は'+BK()+'に入ります。ママ株式会社は、もうけを新しい化粧品づくりに使うので、配当金はありません。',
     '毎月15日に「パパママ新聞」がとどきます。よい知らせの会社は月末にプラスになりやすく、わるい知らせの会社はマイナスになりやすくなります。でも、はずれることもあります。',
     'いろいろなことをすると「バッジ」がもらえます。ぜんぶ集めてみよう！',
     'お誕生日（当日と次の日）とクリスマス（12/24・25）は、必ず増えるスペシャルルーレットを1回まわせます。'].map(function(x){return '<li>'+x+'</li>';}).join('');
@@ -1445,7 +1446,7 @@ function setTab(tb,noScroll){
 }
 var INTRO={
   kid:[
-    ['銀行に預けよう','パパ・ママからもらったおこづかいは、まず「おさいふ」に入ります。投資するには、「投資」タブの「じいじ銀行」に預けよう。銀行のお金はぜったいに減りません。','bank'],
+    ['銀行に預けよう','パパ・ママからもらったおこづかいは、まず「おさいふ」に入ります。投資するには、「投資」タブの「'+BK()+'」に預けよう。銀行のお金はぜったいに減りません。','bank'],
     ['会社にお金を入れよう','銀行のお金で、パパ株式会社やママ株式会社に投資できます。入れるときと戻すときに、少しだけ手数料がかかります。','co'],
     ['月末にルーレット！','月末になったら、会社ごとにルーレットを回そう。増えるか減るかはお楽しみ。月末の2日前（しめきり）までに入れていたお金が対象です。','wheel']],
   hs:[
@@ -1503,7 +1504,7 @@ function render(){
   $('#co-bank').innerHTML=bankHtml(cur);
   $('#h-bank').textContent=t('銀行に預ける','銀行に預ける');
   $('#h-co').textContent=HS()?'会社の株（3社）':(activeKeys().length>2?'どの会社に投資する？':'どっちの会社に投資する？');
-  $('#coSub').innerHTML=t('じいじ銀行のお金で投資します。戻したお金は銀行に戻ります。','銀行のお金で買い、売ったお金は銀行に戻ります。売ってもうけが出たら'+TAX+'%の税金がかかります。')+help(HS()?'tax':'fee');
+  $('#coSub').innerHTML=t(''+BK()+'のお金で投資します。戻したお金は銀行に戻ります。','銀行のお金で買い、売ったお金は銀行に戻ります。売ってもうけが出たら'+TAX+'%の税金がかかります。')+help(HS()?'tax':'fee');
   $('#rulesSum').textContent=t('あそびかた','ルール');
   $('#rules').innerHTML=rulesHtml();
   renderChart();
@@ -1668,10 +1669,10 @@ var ACH=[
  ['xmas','クリスマススペシャル','クリスマススペシャルルーレットをまわした','g',function(c){return !!state.ev.xmas;}],
  ['newshit','ニュースを読む力','ニュースどおりの結果になった（よい知らせでプラス／わるい知らせでマイナス）','b',function(c){return state.cnt.newsHit>=1;}],
  ['newshit5','情報通','ニュースどおりの結果が5回','s',function(c){return state.cnt.newsHit>=5;}],
- ['bank1','はじめての貯金','じいじ銀行にお金を預けた','b',function(c){return c.s.dep>=1;}],
- ['int1','はじめての利息','じいじ銀行の利息をもらった','b',function(c){return c.s.int>=1;}],
- ['int6','利息コツコツ','じいじ銀行の利息を6回もらった','s',function(c){return c.s.int>=6;}],
- ['bank10k','貯金名人','じいじ銀行に1万円以上預けている','s',function(c){return state.bank>=10000;}],
+ ['bank1','はじめての貯金',''+BK()+'にお金を預けた','b',function(c){return c.s.dep>=1;}],
+ ['int1','はじめての利息',''+BK()+'の利息をもらった','b',function(c){return c.s.int>=1;}],
+ ['int6','利息コツコツ',''+BK()+'の利息を6回もらった','s',function(c){return c.s.int>=6;}],
+ ['bank10k','貯金名人',''+BK()+'に1万円以上預けている','s',function(c){return state.bank>=10000;}],
  ['triple','3つに分散','銀行・パパ・ママの3つ全部にお金がある','s',function(c){return state.bank>0&&state.bal.papa>0&&state.bal.mama>0;}],
  ['div1','はじめての配当金','パパ株式会社から配当金をもらった','b',function(c){return c.s.div>=1;}],
  ['div12','配当コツコツ','配当金を12回もらった','s',function(c){return c.s.div>=12;}],
@@ -1749,10 +1750,10 @@ function ticketHtml(){
   var m=ticket.mode,co=ticket.co,max=ticketMax();
   var title,info,btn,amts;
   var fr=feeOf(1000,co)?state.cfg.fee:0,acct=co==='nisa'?'（NISA）':(co==='fund'&&HS()?'（ふつうの口座）':'');
-  if(m==='buy'){title=HS()?CO[co==='nisa'?'fund':co].name+acct+'を買う':CO[co].name+'にお金を入れる';info=t('じいじ銀行のお金で投資します。銀行 ','銀行 ')+yen(state.bank)+(fr?'・手数料 '+fr+'%':'・手数料なし')+(co==='nisa'?'・NISAで使える残り '+yen(nisaRoom()):'');btn=t('入れる','買う');amts=[100,500,1000,3000];}
-  else if(m==='sell'){title=HS()?CO[co==='nisa'?'fund':co].name+acct+'を売る':CO[co].name+'からお金を戻す';info=t('戻したお金は、じいじ銀行に入ります。入れているお金 ','今の価値 ')+yen(max)+(HS()?'・買った金額 '+yen(state.cost[co]):'')+(fr?'・手数料 '+fr+'%':'')+(HS()?(co==='nisa'?'・税金なし':'・もうけに'+TAX+'%の税金'):'');btn=t('戻す','売る');amts=[100,500,1000];}
-  else if(m==='dep'){title=t('じいじ銀行に預ける','銀行に預けた');info=t('おさいふ ','財布 ')+yen(state.wallet)+'・手数料なし';btn=t('預ける','預ける');amts=[100,500,1000,3000];}
-  else if(m==='wd'){title=t('じいじ銀行から引き出す','銀行から引き出した');info=t('預けているお金 ','預けているお金 ')+yen(max)+'・手数料なし';btn=t('引き出す','引き出す');amts=[100,500,1000];}
+  if(m==='buy'){title=HS()?CO[co==='nisa'?'fund':co].name+acct+'を買う':CO[co].name+'にお金を入れる';info=t(''+BK()+'のお金で投資します。銀行 ','銀行 ')+yen(state.bank)+(fr?'・手数料 '+fr+'%':'・手数料なし')+(co==='nisa'?'・NISAで使える残り '+yen(nisaRoom()):'');btn=t('入れる','買う');amts=[100,500,1000,3000];}
+  else if(m==='sell'){title=HS()?CO[co==='nisa'?'fund':co].name+acct+'を売る':CO[co].name+'からお金を戻す';info=t('戻したお金は、'+BK()+'に入ります。入れているお金 ','今の価値 ')+yen(max)+(HS()?'・買った金額 '+yen(state.cost[co]):'')+(fr?'・手数料 '+fr+'%':'')+(HS()?(co==='nisa'?'・税金なし':'・もうけに'+TAX+'%の税金'):'');btn=t('戻す','売る');amts=[100,500,1000];}
+  else if(m==='dep'){title=t(''+BK()+'に預ける','銀行に預けた');info=t('おさいふ ','財布 ')+yen(state.wallet)+'・手数料なし';btn=t('預ける','預ける');amts=[100,500,1000,3000];}
+  else if(m==='wd'){title=t(''+BK()+'から引き出す','銀行から引き出した');info=t('預けているお金 ','預けているお金 ')+yen(max)+'・手数料なし';btn=t('引き出す','引き出す');amts=[100,500,1000];}
   else if(m==='in'){title='おこづかいをもらった';info='もらった金額を入れよう';btn='おさいふに入れる';amts=[500,1000,3000,5000];}
   else{title='おさいふから使った';info='おさいふ '+yen(state.wallet);btn='使った';amts=[100,500,1000];}
   var chips='';
@@ -1773,7 +1774,7 @@ function checkAmt(){
   if(!ticket)return false;
   var m=ticket.mode,co=ticket.co,n=readAmt(),max=ticketMax(),err='',prev='',ok=false,warn='',f=(m==='buy'||m==='sell')?feeOf(n,co):0,now=new Date();
   if(!n){
-    if(m==='buy'&&max===0)err='じいじ銀行にお金がありません。投資するには、先に銀行に「預ける」をしよう。';
+    if(m==='buy'&&max===0)err=''+BK()+'にお金がありません。投資するには、先に銀行に「預ける」をしよう。';
     else if((m==='out'||m==='dep')&&max===0)err='おさいふが空っぽです。'+(m==='dep'?'パパ・ママにおこづかいを入れてもらおう。':'');
     else prev='金額を入れよう';
   }else if(n>max){
@@ -1781,7 +1782,7 @@ function checkAmt(){
     else if(m==='sell')err='入れているお金は '+yen(max)+' です。';
     else if(m==='wd')err='預けているお金は '+yen(max)+' です。';
     else if(m==='buy'&&co==='nisa'&&n>nisaRoom())err='NISAで使える残りは '+yen(nisaRoom())+' です（1年で'+yen(NISA_Y)+'・合計'+yen(NISA_ALL)+'まで）。';
-    else if(m==='buy')err=max?t('じいじ銀行には ','銀行には ')+yen(max)+t(' しかありません。',' しかありません。'):t('じいじ銀行にお金がありません。投資するには、先に銀行に「預ける」をしよう。','銀行にお金がありません。先に銀行に預けてください。');
+    else if(m==='buy')err=max?t(''+BK()+'には ','銀行には ')+yen(max)+t(' しかありません。',' しかありません。'):t(''+BK()+'にお金がありません。投資するには、先に銀行に「預ける」をしよう。','銀行にお金がありません。先に銀行に預けてください。');
     else err='おさいふには '+yen(max)+' しかありません。';
   }else if(f&&n<=f){
     err='手数料（'+yen(f)+'）より多い金額にしよう。';
@@ -1852,13 +1853,13 @@ function confirmTicket(){
     state.bal[co]-=n;takeFresh(co,n);state.cost[co]=Math.max(0,state.cost[co]-tx.cp);if(state.bal[co]<=0)state.cost[co]=0;
     state.bank+=net2;addFresh('bank',missKey('bank',new Date()),net2);
     state.log.unshift({t:Date.now(),k:'sell',co:co,amt:n,p:0,text:'',m:'',f:f2,c:tx.cp,x:tx.x});
-    msg=t(CO[co].name+'から じいじ銀行に '+yen(net2)+' 戻しました。',CO[co].name+' を売って、銀行に '+yen(net2)+' 入りました。')+(f2||tx.x?'（'+(f2?'手数料 '+yen(f2):'')+(f2&&tx.x?'・':'')+(tx.x?'税 '+yen(tx.x):'')+'）':'');
+    msg=t(CO[co].name+'から '+BK()+'に '+yen(net2)+' 戻しました。',CO[co].name+' を売って、銀行に '+yen(net2)+' 入りました。')+(f2||tx.x?'（'+(f2?'手数料 '+yen(f2):'')+(f2&&tx.x?'・':'')+(tx.x?'税 '+yen(tx.x):'')+'）':'');
   }else if(m==='dep'){
     state.wallet-=n;state.bank+=n;addFresh('bank',missKey('bank',new Date()),n);state.log.unshift({t:Date.now(),k:'dep',co:'',amt:n,p:0,text:'',m:'',f:0});
-    msg='じいじ銀行に '+yen(n)+' 預けました！';
+    msg=''+BK()+'に '+yen(n)+' 預けました！';
   }else{
     state.bank-=n;takeFresh('bank',n);state.wallet+=n;state.log.unshift({t:Date.now(),k:'wd',co:'',amt:n,p:0,text:'',m:'',f:0});
-    msg='じいじ銀行から '+yen(n)+' 引き出しました。';
+    msg=''+BK()+'から '+yen(n)+' 引き出しました。';
   }
   ticket=null;clearSlots();commit();toast(msg);
 }
@@ -2111,9 +2112,9 @@ function mainView(){
     +'<div class="fld"><label for="autoDay">入れる日</label><select id="autoDay">'+Array.apply(null,Array(28)).map(function(_,i){return '<option value="'+(i+1)+'"'+(state.cfg.autoDay===i+1?' selected':'')+'>毎月'+(i+1)+'日</option>';}).join('')+'</select></div>'
     +'<p class="muted" style="font-size:15px">'+(state.cfg.autoAmt>0?'いまの設定：毎月'+state.cfg.autoDay+'日に '+yen(state.cfg.autoAmt)+'。アプリを開いたときに、その日を過ぎていれば入ります。':'いまは自動で入れていません。')+'</p>'
     +'<button type="button" class="btn btn-solid papa" data-act="admAuto">自動追加を保存する</button></div>'
-    +'<div class="card"><h3>会社・投資信託の名前</h3>'+'<p class="muted" style="font-size:15px">好きな名前に変えられます（10文字まで）。何の会社か（自動車・化粧品・お菓子）や、ルーレット・ニュースの内容はそのままです。NISAで買ったときは、名前のうしろに「（NISA）」がつきます。</p>'+[['papa','自動車の会社'],['mama','化粧品の会社'],['food','お菓子の会社（高校生モードで登場）'],['fund','投資信託・NISA（高校生モードで登場）']].map(function(x){return '<div class="fld"><label for="cn-'+x[0]+'">'+x[1]+'</label><input id="cn-'+x[0]+'" type="text" maxlength="10" autocomplete="off" placeholder="'+DEFN[x[0]]+'" value="'+esc(CO[x[0]].name)+'"></div>';}).join('')+'<div class="btnrow"><button type="button" class="btn btn-solid papa" data-act="admNames">名前を保存する</button><button type="button" class="btn btn-line2" data-act="admNamesReset">元の名前にもどす</button></div></div>'
+    +'<div class="card"><h3>会社・銀行・投資信託の名前</h3>'+'<p class="muted" style="font-size:15px">好きな名前に変えられます（10文字まで）。何の会社か（自動車・化粧品・お菓子）や、ルーレット・ニュースの内容はそのままです。NISAで買ったときは、名前のうしろに「（NISA）」がつきます。</p>'+[['papa','自動車の会社'],['mama','化粧品の会社'],['food','お菓子の会社（高校生モードで登場）'],['fund','投資信託・NISA（高校生モードで登場）'],['bank','銀行']].map(function(x){return '<div class="fld"><label for="cn-'+x[0]+'">'+x[1]+'</label><input id="cn-'+x[0]+'" type="text" maxlength="10" autocomplete="off" placeholder="'+DEFN[x[0]]+'" value="'+esc(x[0]==='bank'?BK():CO[x[0]].name)+'"></div>';}).join('')+'<div class="btnrow"><button type="button" class="btn btn-solid papa" data-act="admNames">名前を保存する</button><button type="button" class="btn btn-line2" data-act="admNamesReset">元の名前にもどす</button></div></div>'
     +'<div class="card"><h3>ゲームのルール</h3>'
-    +'<fieldset class="fld"><legend>じいじ銀行の利息（1か月あたり）</legend><div class="rcs">'+[0,0.5,1].map(function(v){return '<label class="rc"><input type="radio" name="rate" value="'+v+'"'+(state.cfg.rate===v?' checked':'')+'><span>'+v+'%</span></label>';}).join('')+'</div></fieldset>'
+    +'<fieldset class="fld"><legend>'+BK()+'の利息（1か月あたり）</legend><div class="rcs">'+[0,0.5,1].map(function(v){return '<label class="rc"><input type="radio" name="rate" value="'+v+'"'+(state.cfg.rate===v?' checked':'')+'><span>'+v+'%</span></label>';}).join('')+'</div></fieldset>'
     +'<fieldset class="fld"><legend>会社に入れる・戻すときの手数料</legend><div class="rcs">'+[0,1,2].map(function(v){return '<label class="rc"><input type="radio" name="fee" value="'+v+'"'+(state.cfg.fee===v?' checked':'')+'><span>'+(v?v+'%':'なし')+'</span></label>';}).join('')+'</div></fieldset>'
     +'<fieldset class="fld"><legend>月の途中のニュース（パパママ新聞）</legend><div class="rcs"><label class="rc"><input type="radio" name="news" value="1"'+(state.cfg.news?' checked':'')+'><span>あり</span></label><label class="rc"><input type="radio" name="news" value="0"'+(state.cfg.news?'':' checked')+'><span>なし</span></label></div></fieldset>'
     +'<p class="muted" style="font-size:15px">しめきり（月末の2日前）までに入れたお金だけが、その月のルーレットと利息の対象になります。</p>'
@@ -2254,7 +2255,7 @@ document.addEventListener('click',function(e){
   else if(a==='admClose')closeAdm();
   else if(a==='k')pinKey(b.dataset.k);
   else if(a==='admSave')admSave();
-  else if(a==='admNames'||a==='admNamesReset'){var nn={};['papa','mama','food','fund'].forEach(function(k){var el=$('#cn-'+k),v=a==='admNames'&&el?cleanName(el.value):'';if(v&&v!==DEFN[k])nn[k]=v;});state.cfg.names=nn;cardsSig='';commit();renderAdm();toast(a==='admNames'?'会社の名前を保存しました。':'元の名前にもどしました。');}
+  else if(a==='admNames'||a==='admNamesReset'){var nn={};['papa','mama','food','fund','bank'].forEach(function(k){var el=$('#cn-'+k),v=a==='admNames'&&el?cleanName(el.value):'';if(v&&v!==DEFN[k])nn[k]=v;});state.cfg.names=nn;cardsSig='';commit();renderAdm();toast(a==='admNames'?'会社の名前を保存しました。':'元の名前にもどしました。');}
   else if(a==='admLook'){var lk=$('#adm input[name="look"]:checked');var fz=$('#adm input[name="fs"]:checked');if(fz)state.cfg.fs=fz.value==='lg'?'lg':'md';if(lk){state.cfg.look=lk.value==='plain'?'plain':'pixel';commit();renderAdm();toast(PIX()?'ドット絵の見た目にしました。':'ふつうの見た目にしました。');}}
   else if(a==='masc'){tipOff++;$('#mascBox').innerHTML=mascHtml(cur);var mb=$('#mascBox .masc');if(mb)mb.focus({preventScroll:true});}
   else if(a==='admMode'){var mo=$('#adm input[name="mode"]:checked');if(mo){state.cfg.mode=mo.value==='hs'?'hs':'kid';cardsSig='';themeNow=null;closeSlots();commit();renderAdm();toast(HS()?'高校生モードにしました。':'中学生モードにしました。');}}
